@@ -1025,7 +1025,222 @@ $('ln').setAttribute('x',v.nx-10);$('ln').setAttribute('y',v.ny-6);$('lc').setAt
 </script>
 
 
-<footer>Contenu tiré des diapositives du cours 8 de BIO 1157 et de ce qu'en dit la prof. Outil de révision personnel. Flèches ← → du clavier après un clic dans une animation.</footer>
+<p class="catg" id="cat-golgi">Trafic vésiculaire et Golgi (cours 9)</p>
+
+<section id="ciblage">
+<h2>Rabs et SNAREs : de la membrane donneuse à la fusion</h2>
+<p class="src">Cours 9, diapositive 6</p>
+<div class="card split">
+<div class="fig">
+<svg width="100%" viewBox="0 0 680 400" role="img">
+<title>Rabs et SNAREs dans le ciblage vésiculaire</title>
+<desc>Une vésicule bourgeonne de la membrane donneuse, où un GEF active la Rab. La Rab-GTP part avec la vésicule, l'effecteur de Rab de la membrane cible l'attrape (tethering), la v-SNARE s'enroule avec les t-SNAREs (docking), puis les membranes fusionnent et le cargo est libéré.</desc>
+<rect x="20" y="4" width="320" height="37" fill="#888780" fill-opacity=".3"/>
+<path d="M20 44 H340" stroke="#888780" stroke-width="6" fill="none"/>
+<text class="ts" x="350" y="48">Membrane donneuse (RER)</text>
+<rect class="c-purple" x="108" y="34" width="24" height="22" rx="4" stroke-width="1"/>
+<text class="th" x="120" y="24" text-anchor="middle">GEF</text>
+<text id="rb-gdp" class="ts" x="164" y="92" opacity="0">GDP libéré</text>
+<rect x="20" y="333" width="640" height="60" fill="#888780" fill-opacity=".3"/>
+<path d="M20 330 H352 M448 330 H660" stroke="#888780" stroke-width="6" fill="none"/>
+<path id="rb-domeF" fill="#888780" fill-opacity=".3"/>
+<path id="rb-domeS" stroke="#888780" stroke-width="6" fill="none"/>
+<text class="ts" x="30" y="370">Membrane cible (Golgi)</text>
+<text class="ts" x="650" y="180" text-anchor="end">Cytosol</text>
+<path id="rb-t0" fill="none" stroke="#378ADD" stroke-width="2.5" stroke-linecap="round"/>
+<path id="rb-t1" fill="none" stroke="#85B7EB" stroke-width="2.5" stroke-linecap="round"/>
+<path id="rb-t2" fill="none" stroke="#378ADD" stroke-width="2.5" stroke-linecap="round"/>
+<text id="rb-tlab" class="ts" x="458" y="290">t-SNARE</text>
+<path id="rb-teth" fill="none" stroke="#3B8C3F" stroke-width="4" stroke-linecap="round"/>
+<text class="ts" x="290" y="262" text-anchor="end">Effecteur de Rab</text>
+<text class="ts" x="290" y="277" text-anchor="end">(protéine d'arrimage)</text>
+<circle id="rb-ves" r="38" fill="#888780" fill-opacity=".3" stroke="#888780" stroke-width="6"/>
+<g fill="none" stroke="#7BA23F" stroke-width="4" stroke-linecap="round"><path id="rb-recU"/><path id="rb-recS"/></g>
+<g fill="#9a6531"><ellipse id="rb-cg1" rx="9" ry="10"/><circle id="rb-cg2" r="5"/></g>
+<path id="rb-vs" fill="none" stroke="#D0453A" stroke-width="3" stroke-linecap="round"/>
+<text id="rb-vlab" class="ts">v-SNARE</text>
+<rect id="rb-rab" width="24" height="10" rx="5" stroke-width="1"/>
+<text id="rb-rlab" class="ts" text-anchor="end">Rab-GDP</text>
+</svg>
+<div class="lg"><span><i class="sq" style="background:#E5C13A;border-color:#A88A1A"></i>Rab-GTP</span><span><i class="sq" style="background:#B4B2A9;border-color:#5F5E5A"></i>Rab-GDP</span><span><i class="sq" style="background:var(--purple-f);border-color:var(--purple-s)"></i>GEF</span><span><i class="ln" style="background:#3B8C3F"></i>Effecteur de Rab</span><span><i class="ln" style="background:#D0453A"></i>v-SNARE</span><span><i class="ln" style="background:#378ADD"></i>t-SNARE</span><span><i style="background:#9a6531;border-color:#9a6531"></i>Cargo</span></div>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<p class="note">La figure de la diapositive commence au tethering : le GEF et la membrane donneuse viennent de son texte (« un GEF membranaire situé sur la membrane donneuse de vésicule »). Les Rabs et SNAREs participent aussi au ciblage des vésicules COP-I et de clathrine.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const $=i=>document.getElementById('rb-'+i);
+const C=["Membrane donneuse. La vésicule COP-II bourgeonne du RER. Le GEF est ancré dans cette membrane, la Rab-GDP inactive flotte dans le cytosol.",
+"Activation. Le GEF fait échanger le GDP de la Rab contre un GTP : la Rab est activée.",
+"Insertion. Comme Sar1, la Rab-GTP s'insère dans la membrane de la vésicule. Le GEF, lui, reste dans la membrane donneuse.",
+"Tethering. La vésicule libre arrive près de la membrane cible. Le récepteur de la Rab-GTP, l'effecteur de Rab (protéine d'arrimage), l'attrape et retient la vésicule à distance.",
+"Docking. La protéine d'arrimage se replie et rapproche la vésicule. La v-SNARE de la vésicule s'enroule avec les t-SNAREs de la membrane cible.",
+"Fusion. L'enroulement des SNAREs rapproche les deux bicouches jusqu'à ce qu'elles fusionnent : la lumière de la vésicule s'ouvre sur celle du compartiment cible.",
+"Le cargo est libéré dans la lumière du compartiment cible. La membrane de la vésicule fait maintenant partie de la membrane cible, avec son récepteur et les SNAREs."];
+const D=[{vx:170,vy:104,vo:1,k:0,rx:70,ry:150,g:0,lr:1,tx:300,ty:222,c1x:300,c1y:285,c2x:300,c2y:250,ax:197,ay:131,ex:252,ey:122,tsx:440,tsy:288,qx:170,qy:66,cx:170,cy:92,gd:0,lv:1},
+{rx:120,ry:64,g:1,gd:1},{rx:148,ry:136,gd:0},
+{vx:322,vy:168,rx:300,ry:200,ty:207,ax:349,ay:195,ex:404,ey:186,qx:322,qy:130,cx:322,cy:156},
+{vx:400,vy:262,rx:378,ry:294,tx:378,ty:298,c1x:300,c1y:240,c2x:362,c2y:232,ax:427,ay:289,ex:438,ey:318,tsx:432,tsy:298,qx:400,qy:224,cx:400,cy:250,lv:0},
+{vy:300,vo:0,k:84,rx:340,ry:324,lr:0,tx:340,ty:318,c1x:300,c1y:262,c2x:330,c2y:252,ax:446,ay:322,ex:440,ey:296,tsx:436,tsy:294,qx:400,qy:267,cx:400,cy:293},
+{k:0,tx:300,ty:222,c1x:300,c1y:285,c2x:300,c2y:250,ax:434,ay:330,ex:440,ey:292,tsx:440,tsy:292,qx:400,qy:330,cx:400,cy:374}];
+const S=[];D.forEach((d,i)=>S.push(Object.assign({},i?S[i-1]:{},d)));
+Stepper('ciblage',{caps:C,st:S,dur:()=>1300,render(v){
+ $('ves').setAttribute('cx',v.vx);$('ves').setAttribute('cy',v.vy);$('ves').setAttribute('opacity',v.vo);
+ const ky=330-v.k;$('domeF').setAttribute('d',`M352 330 C352 ${ky} 448 ${ky} 448 330 Z`);$('domeS').setAttribute('d',`M352 330 C352 ${ky} 448 ${ky} 448 330`);
+ const r=$('rab'),on=v.g>.5;r.setAttribute('x',v.rx-12);r.setAttribute('y',v.ry-5);r.setAttribute('fill',on?'#E5C13A':'#B4B2A9');r.setAttribute('stroke',on?'#A88A1A':'#5F5E5A');
+ const rl=$('rlab');rl.setAttribute('x',v.rx-14);rl.setAttribute('y',v.ry-10);rl.textContent=on?'Rab-GTP':'Rab-GDP';rl.setAttribute('opacity',v.lr);
+ $('teth').setAttribute('d',`M300 330 C${v.c1x} ${v.c1y} ${v.c2x} ${v.c2y} ${v.tx} ${v.ty}`);
+ $('vs').setAttribute('d',`M${v.ax} ${v.ay} Q${(v.ax+v.ex)/2+8} ${(v.ay+v.ey)/2-10} ${v.ex} ${v.ey}`);
+ const vl=$('vlab');vl.setAttribute('x',v.ex+8);vl.setAttribute('y',v.ey+14);vl.setAttribute('opacity',v.lv);
+ for(let j=0;j<3;j++)$('t'+j).setAttribute('d',`M${432+5*j} 330 Q${434+5*j} ${(330+v.tsy)/2} ${v.tsx-5+5*j} ${v.tsy}`);
+ $('tlab').textContent=v.lv<.5?'v-SNARE + t-SNARE':'t-SNARE';
+ $('recU').setAttribute('d',`M${v.qx-7} ${v.qy-14} Q${v.qx} ${v.qy-2} ${v.qx+7} ${v.qy-14}`);$('recS').setAttribute('d',`M${v.qx} ${v.qy-6} V${v.qy+16}`);
+ $('cg1').setAttribute('cx',v.cx);$('cg1').setAttribute('cy',v.cy+3);$('cg2').setAttribute('cx',v.cx);$('cg2').setAttribute('cy',v.cy-7);
+ $('gdp').setAttribute('opacity',v.gd);}});
+})();
+</script>
+
+<section id="golgines">
+<h2>Les golgines : la matrice extra-golgienne</h2>
+<p class="src">Cours 9, diapositives 14 à 17</p>
+<div class="card split">
+<div class="fig">
+<div class="modes"><button class="md">Le filet</button><button class="md">Anatomie</button><button class="md">La pêche</button><button class="md">Deux issues</button><button class="md">L'expérience</button></div>
+<svg id="gg-svg" width="100%" viewBox="0 0 680 380" role="img">
+<title>Les golgines</title>
+<desc>Cinq scènes : le filet de golgines autour des citernes qui exclut les organites, l'anatomie d'une golgine (C-terminal ancré, super hélice interrompue, N-terminal loin dans le cytoplasme), la pêche de vésicules selon leur Rab ou leur Arf, les deux issues de l'attachement (fusion ou empilement), l'expérience de la golgine exprimée sur la mitochondrie.</desc>
+<defs><marker id="gg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+</svg>
+<div class="lg"><span><i class="ln" style="background:#1D9E75"></i>Golgine</span><span><i class="sq" style="background:#E5C13A;border-color:#A88A1A"></i>Rab</span><span><i class="sq" style="background:#7F77DD;border-color:#534AB7"></i>Arf</span><span><i class="sq" style="background:#378ADD;border-color:#185FA5"></i>Autre identité</span></div>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<p class="note">Les couleurs des identités vésiculaires et les longueurs exactes sont choisies pour l'animation. Dans « Deux issues », le repliement de la golgine qui amène la vésicule à la membrane est un complément hors diapo. À retenir selon la diapositive 17 : les golgines ont des longueurs différentes, et ce à quoi leur attachement peut mener.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',sv=document.getElementById('gg-svg');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tx(p,x,y,s,c,an){const t=el('text',{x,y,class:c||'ts','text-anchor':an||'start'},p);t.textContent=s;return t}
+const cl=x=>Math.max(0,Math.min(1,x)),lerp=(a,b,p)=>a+(b-a)*p;
+const GR='#888780',DK='#0F6E56',LT='#5DCAA5',MID='#1D9E75',AMB='#E5C13A',PUR='#7F77DD',COR='#D85A30',BLU='#378ADD';
+function ccD(len,ph){let d='';for(let y=0;y<=len;y+=2)d+=(y?'L':'M')+(3.2*Math.sin(y*Math.PI/6+ph)).toFixed(1)+' '+(-y);return d}
+/* Golgine : segments en super hélice (deux brins), charnières, extrémité N-terminale colorée selon ce qu'elle lie. */
+function golgin(p,n,L,tc){const S=[],H=[];for(let i=0;i<n;i++){const g=el('g',{},p);el('path',{d:ccD(L-7,0),stroke:DK,'stroke-width':2,fill:'none'},g);el('path',{d:ccD(L-7,Math.PI),stroke:LT,'stroke-width':2,fill:'none'},g);S.push(g);if(i<n-1)H.push(el('circle',{r:2.5,fill:'none',stroke:MID,'stroke-width':1.5},p))}
+ const tip=el('circle',{r:6,fill:tc,stroke:DK,'stroke-width':1.5},p);
+ return{update(bx,by,ang){let x=bx,y=by;const hp=[],mids=[];for(let i=0;i<n;i++){const a=ang[i]*Math.PI/180,sx=Math.sin(a),cy=-Math.cos(a);S[i].setAttribute('transform',`translate(${x},${y}) rotate(${ang[i]})`);mids.push({x:x+sx*L*.45,y:y+cy*L*.45});
+  if(i<n-1){const hx=x+sx*(L-3.5),hy=y+cy*(L-3.5);H[i].setAttribute('cx',hx);H[i].setAttribute('cy',hy);hp.push({x:hx,y:hy})}x+=sx*L;y+=cy*L}tip.setAttribute('cx',x);tip.setAttribute('cy',y);return{x,y,hp,mids}}}}
+function vesicle(p,col,lab,side){const g=el('g',{},p);el('circle',{r:22,fill:GR,'fill-opacity':.3,stroke:GR,'stroke-width':3},g);
+ el('rect',side==='left'?{x:-30,y:-9,width:8,height:18,rx:4,fill:col,stroke:'#444441','stroke-width':.8}:{x:-9,y:22,width:18,height:8,rx:4,fill:col,stroke:'#444441','stroke-width':.8},g);
+ if(lab)tx(g,0,4,lab,'ts','middle');return{set(x,y,op,rot){g.setAttribute('transform',`translate(${x},${y}) rotate(${rot||0})`);g.setAttribute('opacity',op===undefined?1:op)}}}
+function membrane(p,x1,x2,y,lab){el('rect',{x:x1,y:y+3,width:x2-x1,height:42,fill:GR,'fill-opacity':.3},p);el('path',{d:`M${x1} ${y} H${x2}`,stroke:GR,'stroke-width':6,fill:'none'},p);if(lab)tx(p,x1+10,y+30,lab)}
+let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const acc=a=>{const o=[];a.forEach((d,i)=>o.push(Object.assign({},i?o[i-1]:{},d)));return o};
+const G=[],R=[],M=[];
+
+/* 1. Le filet */
+(function(){const g=el('g',{},sv);G.push(g);const cx=340,cy=190,ax=190,ay=120;
+ const halo=el('ellipse',{cx,cy,rx:ax+4,ry:ay+4,fill:'none',stroke:MID,'stroke-width':1,'stroke-dasharray':'4 4'},g);
+ const ys=[150,172,194,216],an=[],net=[],fade=[];
+ for(let i=0;i<10;i++)an.push([220+rnd()*240,150]);for(let i=0;i<10;i++)an.push([220+rnd()*240,228]);
+ ys.forEach(y=>an.push([210,y+3+rnd()*6],[210,y+3+rnd()*6],[470,y+3+rnd()*6],[470,y+3+rnd()*6]));
+ an.forEach(([x,y])=>{const a=Math.atan2((y-cy)/ay,(x-cx)/ax)+(rnd()-.5)*.5,f=.72+rnd()*.25,ex=cx+ax*f*Math.cos(a),ey=cy+ay*f*Math.sin(a),mx=(x+ex)/2+(rnd()-.5)*30,my=(y+ey)/2+(rnd()-.5)*30;
+  net.push(el('path',{d:`M${x} ${y} Q${mx} ${my} ${ex} ${ey}`,pathLength:1,'stroke-dasharray':1,stroke:MID,'stroke-width':1.4,fill:'none',opacity:.85},g));fade.push(el('circle',{cx:ex,cy:ey,r:2.2,fill:MID},g))});
+ for(let i=0;i<3;i++)for(let j=0;j<7;j++){const x=225+rnd()*230;fade.push(el('line',{x1:x,y1:ys[i]+12,x2:x+(rnd()-.5)*6,y2:ys[i+1],stroke:MID,'stroke-width':1.2},g))}
+ ys.forEach(y=>el('rect',{x:210,y,width:260,height:12,rx:6,fill:GR,'fill-opacity':.45,stroke:GR,'stroke-width':3},g));
+ tx(g,548,160,'trans');tx(g,548,226,'cis');const tl=tx(g,30,30,'Filet de golgines = matrice extra-golgienne','th');
+ const ob=[];[-2.2,-1.2,-.6,.9,2.0,2.6].forEach(a=>{const r=el('g',{},g);el('circle',{r:6,fill:'#B4B2A9',stroke:'#5F5E5A','stroke-width':1},r);el('circle',{cx:6,cy:-5,r:4,fill:'#B4B2A9',stroke:'#5F5E5A','stroke-width':1},r);ob.push({g:r,a,x:0})});
+ const mg=el('g',{},g);el('ellipse',{rx:28,ry:14,fill:'#F0997B','fill-opacity':.5,stroke:COR,'stroke-width':2},mg);el('path',{d:'M-18 0 L-12 -7 L-6 7 L0 -7 L6 7 L12 -7 L18 0',fill:'none',stroke:COR,'stroke-width':1.2},mg);ob.push({g:mg,a:Math.PI,x:26});
+ tx(g,78,166,'Mitochondrie','ts','middle');tx(g,500,306,'Ribosomes');
+ R.push(v=>{net.forEach(p=>p.setAttribute('stroke-dashoffset',1-v.net));fade.forEach(e=>e.setAttribute('opacity',v.net));halo.setAttribute('opacity',v.halo);tl.setAttribute('opacity',v.net);
+  ob.forEach((o,i)=>{const u=cl((v.p-i*.07)/.58),d=lerp(46,4,u)+o.x;o.g.setAttribute('transform',`translate(${cx+(ax+d)*Math.cos(o.a)},${cy+(ay+d)*Math.sin(o.a)})`)})});
+ M.push({caps:["Le Golgi est un empilement de citernes, du cis au trans.",
+ "Les golgines, associées aux membranes du Golgi du côté cytoplasmique, s'allongent et forment un filet : c'est la majeure partie de la matrice extra-golgienne. Elle assure l'intégrité structurale du Golgi, aide au transport et positionne le Golgi dans la cellule.",
+ "Ce filet exclut la majorité des organites, même les ribosomes : ils sont arrêtés à sa limite."],
+ st:acc([{net:0,halo:0,p:0},{net:1},{halo:1,p:1}])});
+})();
+
+/* 2. Anatomie */
+(function(){const g=el('g',{},sv);G.push(g);membrane(g,30,650,300,'Lumière du Golgi');tx(g,640,330,'Membrane du Golgi','ts','end');tx(g,30,40,'Cytoplasme','th');
+ const anc=el('rect',{x:296,y:291,width:8,height:16,rx:2,fill:DK,stroke:'#EF9F27','stroke-width':0},g);const gl=golgin(g,4,52,LT);
+ const lc=tx(g,316,286,'C-terminal : ancré dans la membrane'),nl=tx(g,0,0,'N-terminal');
+ const l1=el('line',{class:'leader'},g),l2=el('line',{class:'leader'},g);
+ const lcc=tx(g,200,252,'Super hélice (coiled-coil)','ts','end'),lh=tx(g,200,178,'Interruption : flexibilité','ts','end');
+ const sc=el('g',{},g);el('line',{x1:520,y1:293,x2:520,y2:88,stroke:'var(--muted)','stroke-width':1,'marker-start':'url(#gg-arrow)','marker-end':'url(#gg-arrow)'},sc);tx(sc,530,186,'100 à 600 nm');tx(sc,530,202,'dans le cytoplasme');
+ R.push(v=>{const r=gl.update(300,293,[v.a0,v.a1,v.a2,v.a3]);nl.setAttribute('x',r.x+12);nl.setAttribute('y',r.y+4);nl.setAttribute('opacity',v.sc);sc.setAttribute('opacity',v.sc);
+  lc.setAttribute('opacity',v.lc);anc.setAttribute('stroke-width',2*v.lc);lcc.setAttribute('opacity',v.lcc);lh.setAttribute('opacity',v.lh);
+  l1.setAttribute('x1',206);l1.setAttribute('y1',248);l1.setAttribute('x2',r.mids[0].x-6);l1.setAttribute('y2',r.mids[0].y);l1.setAttribute('opacity',v.lcc);
+  l2.setAttribute('x1',206);l2.setAttribute('y1',174);l2.setAttribute('x2',r.hp[1].x-4);l2.setAttribute('y2',r.hp[1].y);l2.setAttribute('opacity',v.lh)});
+ M.push({caps:["Une golgine est une protéine « coiled-coil » : une super hélice formée de deux hélices enroulées l'une autour de l'autre. On en retrouve chez tous les eucaryotes.",
+ "Elle s'insère dans la membrane du Golgi par son extrémité C-terminale.",
+ "Son extrémité N-terminale peut se retrouver beaucoup plus loin dans le cytoplasme : de 100 à 600 nm.",
+ "La super hélice est interrompue par endroits, ce qui donne plus de flexibilité à la golgine.",
+ "Grâce à ces interruptions, la golgine peut se plier dans un sens puis dans l'autre."],
+ st:acc([{a0:0,a1:0,a2:0,a3:0,lcc:1,lc:0,sc:0,lh:0},{lc:1},{sc:1},{a0:4,a1:14,a2:-8,a3:20,lh:1},{a0:-3,a1:-12,a2:10,a3:-14}])});
+})();
+
+/* 3. La pêche */
+(function(){const g=el('g',{},sv);G.push(g);membrane(g,30,650,300,'Citerne du Golgi');
+ const gS=golgin(g,2,50,COR),gL=golgin(g,4,50,AMB),gM=golgin(g,3,44,PUR);gS.update(180,293,[0,0]);gL.update(360,293,[0,0,0,0]);gM.update(520,293,[0,0,0]);
+ tx(g,190,282,'courte');tx(g,370,282,'longue');tx(g,530,282,'moyenne');
+ const v1=vesicle(g,AMB,'Rab'),v2=vesicle(g,BLU,'Rab'),v3=vesicle(g,PUR,'Arf');const l2=tx(g,0,78,'autre identité : non pêchée','ts','middle');
+ R.push(v=>{v1.set(v.v1x,57);v3.set(v.v3x,125);v2.set(v.v2x,30);l2.setAttribute('x',v.v2x);l2.setAttribute('opacity',v.v2x<700&&v.v2x>-20?1:0)});
+ M.push({caps:["Il existe différents types de golgines : elles se distinguent par leur longueur et par ce qu'elles lient.",
+ "La plupart des golgines lient les protéines d'identité vésiculaire (Rab, Arf, etc.). Une vésicule qui ne porte pas l'identité reconnue passe sans être retenue.",
+ "Les golgines sont recrutées à des citernes spécifiques et « pêchent » des vésicules spécifiques dans le cytoplasme : celle-ci lie l'Arf de la vésicule.",
+ "Une autre golgine, plus longue, lie la Rab d'une autre vésicule."],
+ st:acc([{v1x:760,v2x:760,v3x:760},{v2x:-70},{v3x:520},{v1x:360}])});
+})();
+
+/* 4. Deux issues */
+(function(){const g=el('g',{},sv);G.push(g);
+ tx(g,175,34,'Fusion membranaire','th','middle');tx(g,175,52,'certaines golgines interagissent avec les SNAREs','ts','middle');
+ tx(g,510,34,'Empilement des citernes','th','middle');tx(g,510,52,'stabilise la matrice extra-golgienne','ts','middle');
+ el('line',{x1:340,y1:70,x2:340,y2:350,stroke:'var(--b)','stroke-width':1,'stroke-dasharray':'4 4'},g);
+ el('rect',{x:30,y:303,width:290,height:42,fill:GR,'fill-opacity':.3},g);el('path',{d:'M30 300 H231 M275 300 H320',stroke:GR,'stroke-width':6,fill:'none'},g);
+ const dF=el('path',{fill:GR,'fill-opacity':.3},g),dS=el('path',{stroke:GR,'stroke-width':6,fill:'none'},g);
+ const ts=[0,1,2].map(j=>el('path',{fill:'none',stroke:j===1?'#85B7EB':BLU,'stroke-width':2.5,'stroke-linecap':'round'},g));
+ const gl=golgin(g,3,50,AMB),V=vesicle(g,AMB,'','left'),vs=el('path',{fill:'none',stroke:'#D0453A','stroke-width':3,'stroke-linecap':'round'},g);
+ el('rect',{x:380,y:288,width:260,height:12,rx:6,fill:GR,'fill-opacity':.45,stroke:GR,'stroke-width':3},g);
+ [430,510,590].forEach(x=>golgin(g,2,40,LT).update(x,288,[0,0]));
+ const up=el('g',{},g);el('rect',{x:380,y:190,width:260,height:12,rx:6,fill:GR,'fill-opacity':.45,stroke:GR,'stroke-width':3},up);
+ R.push(v=>{const t=gl.update(110,293,[20*v.b,70*v.b,120*v.b]),vx=t.x+36,vy=t.y;V.set(vx,vy,v.vo);
+  const ky=300-v.k;dF.setAttribute('d',`M231 300 C231 ${ky} 275 ${ky} 275 300 Z`);dS.setAttribute('d',`M231 300 C231 ${ky} 275 ${ky} 275 300`);
+  ts.forEach((p,j)=>p.setAttribute('d',`M${247+4*j} 298 Q${248+4*j} 291 ${249+4*j-2*v.z} ${lerp(284,288,v.z)}`));
+  vs.setAttribute('d',`M${vx} ${vy+22} Q${vx+6} ${vy+28} ${vx+1} ${lerp(vy+30,294,v.z)}`);vs.setAttribute('opacity',v.z*v.vo);
+  up.setAttribute('transform',`translate(${lerp(60,0,v.up)},${lerp(-110,0,v.up)}) rotate(${lerp(-14,0,v.up)},510,196)`)});
+ M.push({caps:["L'attachement d'une vésicule ou d'une citerne à une golgine peut mener à deux issues.",
+ "Première issue, la fusion membranaire : la golgine qui a pêché la vésicule l'amène près de la membrane.",
+ "Certaines golgines interagissent avec les SNAREs : la v-SNARE de la vésicule s'apparie à la t-SNARE de la membrane.",
+ "Les deux membranes fusionnent.",
+ "Seconde issue : une citerne retenue par les golgines s'empile sur la précédente, ce qui stabilise la matrice extra-golgienne."],
+ st:acc([{b:0,z:0,vo:1,k:0,up:0},{b:1},{z:1},{vo:0,k:44},{k:0,up:1}])});
+})();
+
+/* 5. L'expérience */
+(function(){const g=el('g',{},sv);G.push(g);const cx=340,cy=250,a=180,b=66;
+ el('ellipse',{cx,cy,rx:a,ry:b,fill:'#F0997B','fill-opacity':.35,stroke:COR,'stroke-width':3},g);el('ellipse',{cx,cy,rx:160,ry:50,fill:'none',stroke:COR,'stroke-width':1.5},g);
+ [220,268,316,364,412,460].forEach((x,i)=>{const h=50*Math.sqrt(1-((x-cx)/160)**2),y0=i%2?cy+h:cy-h;el('line',{x1:x,y1:y0,x2:x,y2:y0+(i%2?-30:30),stroke:COR,'stroke-width':1.5},g)});
+ tx(g,cx,cy+5,'Mitochondrie','th','middle');
+ const gg=[160,125,90,55,20].map(ph=>{const p=ph*Math.PI/180,A={x:cx+a*Math.cos(p),y:cy-b*Math.sin(p)};let nx=Math.cos(p)/a,ny=-Math.sin(p)/b;const m=Math.hypot(nx,ny);nx/=m;ny/=m;
+  const th=Math.atan2(nx,-ny)*180/Math.PI,tip=golgin(g,2,40,AMB).update(A.x,A.y,[th,th]);return{tip,nx,ny,th}});
+ tx(g,340,64,'Golgine ajoutée (avec le signal','ts','middle');tx(g,340,80,"d'insertion mitochondrial)",'ts','middle');
+ const V=[0,1,3,4].map(i=>{const o=gg[i];return{v:vesicle(g,AMB,''),o,e:{x:o.tip.x+36*o.nx,y:o.tip.y+36*o.ny},s:{x:o.tip.x+200*o.nx,y:o.tip.y+200*o.ny}}});
+ const vb=vesicle(g,BLU,'');
+ R.push(v=>{V.forEach((q,i)=>{const u=cl((v.p-i*.12)/.64);q.v.set(lerp(q.s.x,q.e.x,u),lerp(q.s.y,q.e.y,u),1,q.o.th)});vb.set(v.bx,22)});
+ M.push({caps:["Pour savoir quelle golgine lie quel type de vésicule, on exprime un seul type de golgine à la fois sur la mitochondrie, en lui ajoutant le signal d'insertion de la membrane externe mitochondriale.",
+ "On analyse ensuite ce qui a abouti à la surface de la mitochondrie : le type de vésicule et ce qu'elle contient.",
+ "Pourquoi la mitochondrie ? Elle n'a ni golgine ni trafic vésiculaire : les vésicules qui s'y accrochent sont donc dues à la golgine ajoutée, et les autres passent."],
+ st:acc([{p:0,bx:760},{p:1},{bx:-70}])});
+})();
+
+Stepper('golgines',{modes:M,dur:()=>1500,build(m){G.forEach((g,i)=>g.style.display=i===m?'':'none')},render(v,m){R[m](v)}});
+})();
+</script>
+
+
+<footer>Contenu tiré des diapositives des cours 8 et 9 de BIO 1157 et de ce qu'en dit la prof. Outil de révision personnel. Flèches ← → du clavier après un clic dans une animation.</footer>
 </main>
 <script>
 const TB=document.getElementById('theme');
@@ -1053,7 +1268,10 @@ const MENU=[
  {id:'rer',t:'Entrée co-traductionnelle',d:'PSIT, site AXA, translocateur et peptidase du signal',k:'PSIT peptide signal initiation transfert AXA co-traductionnel translocateur peptidase ribosome chaîne mature'},
  {id:'srp',t:'SRP et site A',d:'La SRP lie le PSIT et met la traduction en pause',k:'SRP particule de reconnaissance du signal poche hydrophobe GTPase ARN site A ARNt pause traduction'},
  {id:'recepteur',t:'Récepteur de la SRP',d:'GTP hydrolysé, PSIT relâché, la traduction reprend',k:'récepteur de la SRP GTP GDP translocateur Sec61 recyclage reprise traduction'},
- {id:'sat',t:'Soluble ou membranaire',d:"Le SAT ne traverse pas le translocateur et reste dans la membrane",k:"SAT séquence d'arrêt de transfert stop-transfer protéine membranaire transmembranaire soluble hélice alpha hydrophobe centre hydrophile couture signal peptidase incorporation"}]}];
+ {id:'sat',t:'Soluble ou membranaire',d:"Le SAT ne traverse pas le translocateur et reste dans la membrane",k:"SAT séquence d'arrêt de transfert stop-transfer protéine membranaire transmembranaire soluble hélice alpha hydrophobe centre hydrophile couture signal peptidase incorporation"}]},
+{id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6 et 14 à 17',cat:'cat-golgi',k:'blue',items:[
+ {id:'ciblage',t:'Rabs et SNAREs',d:'Le GEF active la Rab, puis tethering, docking et fusion',k:"Rab GTPase RAS GEF GDP GTP membrane donneuse cible COP-II Sar1 effecteur protéine d'arrimage tethering docking fusion v-SNARE t-SNARE cargo"},
+ {id:'golgines',t:'Les golgines',d:'Le filet de la matrice extra-golgienne qui pêche les vésicules',k:"golgine matrice extra-golgienne coiled-coil super hélice C-terminal N-terminal 600 nm flexibilité Rab Arf identité vésiculaire pêche fusion SNARE empilement citernes mitochondrie ribosomes"}]}];
 
 const $=id=>document.getElementById('mg-'+id),RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVER=matchMedia('(hover:hover) and (pointer:fine)'),MOB=matchMedia('(max-width:719px)');
