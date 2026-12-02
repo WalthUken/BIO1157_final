@@ -1240,6 +1240,70 @@ Stepper('golgines',{modes:M,dur:()=>1500,build(m){G.forEach((g,i)=>g.style.displ
 </script>
 
 
+<section id="retrait">
+<h2>Le retrait de membranes : la cellule recycle sa clathrine</h2>
+<p class="src">Cours 9, diapositive 23</p>
+<div class="card split">
+<div class="fig">
+<svg id="rt-svg" width="100%" viewBox="0 0 680 340" role="img">
+<title>Retrait de membranes</title>
+<desc>Le trans-Golgi libère de petites vésicules recouvertes de clathrine contenant du cargo. Elles fusionnent en une vésicule immature, dont la membrane en trop couverte de clathrine bourgeonne et retourne au Golgi. Il reste une vésicule de sécrétion mature au cargo concentré.</desc>
+<defs><marker id="rt-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<path d="M80 50 C100 50 110 62 110 80 C126 82 134 92 132 104 C130 118 118 124 110 124 L110 146 C128 148 138 160 136 172 C134 186 122 192 110 192 L110 214 C126 216 134 226 132 238 C130 252 118 258 110 258 L110 280 C110 298 98 306 80 306 C62 306 50 298 50 280 L50 80 C50 62 60 50 80 50 Z" fill="#888780" fill-opacity=".3" stroke="#888780" stroke-width="4"/>
+<g fill="#C0392B"><circle cx="72" cy="90" r="3.5"/><circle cx="88" cy="140" r="3.5"/><circle cx="70" cy="190" r="3.5"/><circle cx="90" cy="230" r="3.5"/><circle cx="74" cy="270" r="3.5"/></g>
+<text class="ts" x="80" y="328" text-anchor="middle">Trans-Golgi</text>
+<g id="rt-rec" opacity="0">
+<path d="M392 104 Q280 30 150 78" fill="none" stroke="#3B8C3F" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#rt-arrow)"/>
+<path d="M384 258 Q270 320 152 264" fill="none" stroke="#3B8C3F" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#rt-arrow)"/>
+<text class="ts" x="275" y="40" text-anchor="middle">Clathrine recyclée vers le Golgi</text>
+</g>
+<g id="rt-big"><circle id="rt-bm" fill="#888780" fill-opacity=".3" stroke="#888780" stroke-width="4"/><circle id="rt-core" fill="#8E1F14"/><path id="rt-p1" fill="none" stroke="#3B8C3F" stroke-width="5" stroke-dasharray="3 3"/><path id="rt-p2" fill="none" stroke="#3B8C3F" stroke-width="5" stroke-dasharray="3 3"/><g id="rt-bc"></g></g>
+<text id="rt-blab" class="ts" text-anchor="middle"></text>
+<g id="rt-smalls"></g>
+<g id="rt-buds"></g>
+</svg>
+<div class="lg"><span><i style="background:#C0392B;border-color:#C0392B"></i>Cargo</span><span><i style="background:transparent;border:2px dashed #3B8C3F"></i>Manteau de clathrine</span><span><i style="background:rgba(136,135,128,.3);border:2px solid #888780"></i>Membrane</span></div>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<p class="note">Selon la diapositive, les protéines-cargo de vésicules issues du trans-Golgi peuvent être concentrées en une seule vésicule, si elles peuvent être ensemble : c'est un retrait de membranes à partir de la vésicule nouvellement formée. Les membranes de clathrine récupérées retournent au Golgi. Le nombre de vésicules et le cœur dense de la vésicule mature suivent le schéma de la diapositive.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById('rt-'+i);
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const U=[[-.5,-.4],[.2,-.6],[.6,-.1],[-.1,.1],[.4,.45],[-.55,.3],[0,.65],[-.2,-.15]];
+const sm=[0,1,2].map(()=>{const g=el('g',{},$('smalls'));el('circle',{r:18,fill:'#888780','fill-opacity':.3,stroke:'#888780','stroke-width':3},g);el('circle',{r:21,fill:'none',stroke:'#3B8C3F','stroke-width':4,'stroke-dasharray':'3 3'},g);
+ [[-6,-4],[6,3],[-2,8]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:3.5,fill:'#C0392B'},g));return g});
+const bd=[0,1].map(()=>{const g=el('g',{},$('buds'));el('circle',{r:12,fill:'#888780','fill-opacity':.3,stroke:'#888780','stroke-width':3},g);el('circle',{r:15,fill:'none',stroke:'#3B8C3F','stroke-width':4,'stroke-dasharray':'3 3'},g);return g});
+const bc=U.map(()=>el('circle',{r:3.5},$('bc')));
+const D=[{a0x:128,a0y:104,a1x:132,a1y:172,a2x:128,a2y:238,ao:1,bx:330,by:170,R:46,bo:0,sp:1,core:0,patch:1,b1x:365,b1y:140,b2x:342,b2y:214,bu:0,lim:0,lmat:0,rec:0},
+ {a0x:240,a0y:128,a1x:262,a1y:170,a2x:240,a2y:212},
+ {a0x:318,a0y:160,a1x:340,a1y:170,a2x:318,a2y:182,ao:0,bo:1,lim:1},
+ {R:38,patch:0,sp:.75,b1x:392,b1y:116,b2x:398,b2y:242,bu:1,rec:1},
+ {b1x:150,b1y:84,b2x:150,b2y:258},
+ {bu:0,bx:540,R:30,sp:.4,core:1,lim:0,lmat:1,rec:0}];
+const S=[];D.forEach((d,i)=>S.push(Object.assign({},i?S[i-1]:{},d)));
+function arc(cx,cy,r,a1,a2){const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)],[x1,y1]=p(a1),[x2,y2]=p(a2);return `M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}`}
+Stepper('retrait',{caps:["Emballage. Au trans-Golgi, le cargo (rouge) est emballé dans de petites vésicules recouvertes d'un manteau de clathrine (vert).",
+"Départ. Les petites vésicules quittent le trans-Golgi, chacune avec un peu de cargo.",
+"Fusion. Si leurs protéines-cargo peuvent être ensemble, elles se concentrent en une seule vésicule : la vésicule de sécrétion immature. Elle a beaucoup de membrane, encore couverte de clathrine par endroits.",
+"Retrait de membranes. La membrane en trop, avec sa clathrine, bourgeonne hors de la vésicule nouvellement formée. La vésicule rapetisse et son cargo se rapproche.",
+"Recyclage. Ces membranes de clathrine retournent au Golgi pour former de nouvelles vésicules : la cellule recycle sa clathrine.",
+"Vésicule mature. Il reste une vésicule de sécrétion mature : moins de membrane, un cargo concentré, prête à être sécrétée."],
+st:S,dur:()=>1300,render(v){
+ sm.forEach((g,k)=>{g.setAttribute('transform',`translate(${v['a'+k+'x']},${v['a'+k+'y']})`);g.setAttribute('opacity',v.ao)});
+ $('big').setAttribute('opacity',v.bo);$('bm').setAttribute('cx',v.bx);$('bm').setAttribute('cy',v.by);$('bm').setAttribute('r',v.R);
+ $('core').setAttribute('cx',v.bx);$('core').setAttribute('cy',v.by);$('core').setAttribute('r',v.R*.55);$('core').setAttribute('opacity',v.core);
+ $('p1').setAttribute('d',arc(v.bx,v.by,v.R+3,-70,-15));$('p2').setAttribute('d',arc(v.bx,v.by,v.R+3,50,110));$('p1').setAttribute('opacity',v.patch);$('p2').setAttribute('opacity',v.patch);
+ bc.forEach((c,k)=>{c.setAttribute('cx',v.bx+U[k][0]*v.R*v.sp);c.setAttribute('cy',v.by+U[k][1]*v.R*v.sp);c.setAttribute('fill',v.core>.5?'#E05A47':'#C0392B')});
+ bd[0].setAttribute('transform',`translate(${v.b1x},${v.b1y})`);bd[1].setAttribute('transform',`translate(${v.b2x},${v.b2y})`);bd.forEach(g=>g.setAttribute('opacity',v.bu));
+ const l=$('blab');l.setAttribute('x',v.bx);l.setAttribute('y',v.by+v.R+24);l.textContent=v.lmat>.5?'Vésicule de sécrétion mature':'Vésicule immature';l.setAttribute('opacity',Math.max(v.lim,v.lmat));
+ $('rec').setAttribute('opacity',v.rec);}});
+})();
+</script>
+
+
 <footer>Contenu tiré des diapositives des cours 8 et 9 de BIO 1157 et de ce qu'en dit la prof. Outil de révision personnel. Flèches ← → du clavier après un clic dans une animation.</footer>
 </main>
 <script>
@@ -1269,9 +1333,10 @@ const MENU=[
  {id:'srp',t:'SRP et site A',d:'La SRP lie le PSIT et met la traduction en pause',k:'SRP particule de reconnaissance du signal poche hydrophobe GTPase ARN site A ARNt pause traduction'},
  {id:'recepteur',t:'Récepteur de la SRP',d:'GTP hydrolysé, PSIT relâché, la traduction reprend',k:'récepteur de la SRP GTP GDP translocateur Sec61 recyclage reprise traduction'},
  {id:'sat',t:'Soluble ou membranaire',d:"Le SAT ne traverse pas le translocateur et reste dans la membrane",k:"SAT séquence d'arrêt de transfert stop-transfer protéine membranaire transmembranaire soluble hélice alpha hydrophobe centre hydrophile couture signal peptidase incorporation"}]},
-{id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6 et 14 à 17',cat:'cat-golgi',k:'blue',items:[
+{id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6, 14 à 17 et 23',cat:'cat-golgi',k:'blue',items:[
  {id:'ciblage',t:'Rabs et SNAREs',d:'Le GEF active la Rab, puis tethering, docking et fusion',k:"Rab GTPase RAS GEF GDP GTP membrane donneuse cible COP-II Sar1 effecteur protéine d'arrimage tethering docking fusion v-SNARE t-SNARE cargo"},
- {id:'golgines',t:'Les golgines',d:'Le filet de la matrice extra-golgienne qui pêche les vésicules',k:"golgine matrice extra-golgienne coiled-coil super hélice C-terminal N-terminal 600 nm flexibilité Rab Arf identité vésiculaire pêche fusion SNARE empilement citernes mitochondrie ribosomes"}]}];
+ {id:'golgines',t:'Les golgines',d:'Le filet de la matrice extra-golgienne qui pêche les vésicules',k:"golgine matrice extra-golgienne coiled-coil super hélice C-terminal N-terminal 600 nm flexibilité Rab Arf identité vésiculaire pêche fusion SNARE empilement citernes mitochondrie ribosomes"},
+ {id:'retrait',t:'Retrait de membranes',d:'Les vésicules fusionnent, la clathrine retourne au Golgi',k:"retrait de membranes recyclage clathrine cargo concentration vésicule de sécrétion immature mature trans-Golgi fusion bourgeonnement"}]}];
 
 const $=id=>document.getElementById('mg-'+id),RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVER=matchMedia('(hover:hover) and (pointer:fine)'),MOB=matchMedia('(max-width:719px)');
