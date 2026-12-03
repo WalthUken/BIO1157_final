@@ -11,9 +11,10 @@ Animations pour réviser l'examen final de BIO 1157 (Biologie cellulaire, Univer
 - **Le peroxysome (cours 8)** : des peroxines à la vésicule précurseur, importation post-traductionnelle (signal SKL), les deux façons de former un peroxysome (de novo, croissance et fission)
 - **RER : l'entrée des protéines (cours 8)** : entrée co-traductionnelle (PSIT, site AXA), la SRP bloque le site A, le récepteur de la SRP et le translocateur, protéine soluble ou membranaire (la séquence d'arrêt de transfert, SAT)
 - **Trafic vésiculaire et Golgi (cours 9)** : le ciblage par les Rabs et les SNAREs (GEF de la membrane donneuse, tethering, docking, fusion), les golgines (filet de la matrice extra-golgienne, anatomie, pêche des vésicules, fusion ou empilement, expérience de la mitochondrie), le retrait de membranes (concentration du cargo et recyclage de la clathrine)
+- **Mitochondries et chloroplastes : l'énergie (cours 10)** : la chaîne de transport d'électrons (complexes I à IV, ubiquinone, cytochrome c, pompage des H⁺, ATP synthétase), la voie de l'oxydase alternative (AOX) et l'entrée du NADH de la glycolyse par la déshydrogénase externe
 
 ## Navigation
 
-Menu façon boutique : un onglet par catégorie ouvre un panneau avec une carte par animation, une loupe cherche dans toutes les animations (raccourci `/`), et sur téléphone un tiroir latéral regroupe les catégories. Chaque animation avance étape par étape avec les flèches (boutons ou clavier) et une lecture automatique.
+Menu façon boutique : un onglet par catégorie ouvre un panneau avec une carte par animation, une loupe cherche dans toutes les animations (raccourci `/`), et sur téléphone un tiroir latéral regroupe les catégories. Chaque animation avance étape par étape avec les flèches (boutons ou clavier) et une lecture automatique ; la pause gèle aussi l'étape en cours.
 
 Contenu tiré des diapositives du cours. Outil de révision personnel.

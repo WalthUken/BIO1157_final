@@ -9,7 +9,9 @@
 function Gate(c,s){let on=false,last=0;function f(n){if(!c()){on=false;return}const dt=Math.max(0,Math.min(.05,(n-last)/1000));last=n;s(dt);requestAnimationFrame(f)}return function(){if(on||!c())return;on=true;last=performance.now();requestAnimationFrame(f)}}
 /* Stepper : moteur commun des animations. Chaque étape est un objet de valeurs numériques ;
    le passage d'une étape à l'autre interpole ces valeurs (requestAnimationFrame seulement
-   pendant la transition, aucune boucle permanente). Démarre en pause. */
+   pendant la transition, aucune boucle permanente). Démarre en pause. Le bouton pause
+   gèle aussi une transition en cours (temps virtuel el), la lecture la reprend.
+   Renvoie {replay()} pour rejouer l'étape courante depuis l'étape précédente. */
 function Stepper(id,o){
  const sec=document.getElementById(id),fig=sec.querySelector('.fig'),txt=sec.querySelector('.txt');
  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,29 +23,31 @@ function Stepper(id,o){
  const dots=ctl.querySelector('.dots'),cnt=ctl.querySelector('.cnt'),pb=ctl.querySelector('.play');
  const modes=o.modes||[{caps:o.caps,st:o.st}];
  const lp=(a,b,u)=>a+(b-a)*u,ez=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,dur=k=>RM?1:(o.dur?o.dur(k,M):1200);
- let M=0,s=0,cur={},from={},t0=0,anim=false,playing=false,tm=0,vis=true;
- function frame(n){if(!t0)t0=n;const T=modes[M].st[s],u=ez(Math.min(1,(n-t0)/dur(s)));
+ let M=0,s=0,cur={},from={},el=0,lt=0,anim=false,frz=false,playing=false,tm=0,vis=true;
+ function ui(){const r=playing||(anim&&!frz);pb.innerHTML=r?IC.pause:IC.play;pb.setAttribute('aria-label',r?'Pause':'Lecture')}
+ function frame(n){if(frz){anim=false;return}if(!lt)lt=n;el+=n-lt;lt=n;const T=modes[M].st[s],u=ez(Math.min(1,el/dur(s)));
   for(const k in T)cur[k]=lp(k in from?from[k]:T[k],T[k],u);o.render(cur,M,s);
-  if(u<1)requestAnimationFrame(frame);else anim=false}
- function go(k){const n=modes[M].caps.length;s=(k+n)%n;from={...cur};t0=0;
-  if(!anim){anim=true;requestAnimationFrame(frame)}
+  if(u<1)requestAnimationFrame(frame);else{anim=false;ui();if(playing){clearTimeout(tm);tm=setTimeout(adv,1700)}}}
+ function kick(){if(!anim){anim=true;lt=0;requestAnimationFrame(frame)}}
+ function go(k){const n=modes[M].caps.length;s=(k+n)%n;from={...cur};el=0;frz=false;clearTimeout(tm);kick();
   txt.textContent=modes[M].caps[s];cnt.textContent=(s+1)+' / '+n;
-  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===s))}
- function setPlay(p){playing=p&&vis;clearTimeout(tm);pb.innerHTML=playing?IC.pause:IC.play;pb.setAttribute('aria-label',playing?'Pause':'Lecture');
-  if(playing){if(s===modes[M].caps.length-1)go(0);loop()}}
- function loop(){tm=setTimeout(()=>{if(!playing)return;if(s>=modes[M].caps.length-1){setPlay(false);return}go(s+1);loop()},dur(s)+1700)}
- function setMode(m){setPlay(false);M=m;if(o.build)o.build(m);dots.innerHTML='';
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===s));ui()}
+ function adv(){if(!playing)return;if(s>=modes[M].caps.length-1){playing=false;ui();return}go(s+1)}
+ function setPlay(p){playing=p&&vis;clearTimeout(tm);
+  if(playing){if(frz){frz=false;kick()}else if(!anim){if(s===modes[M].caps.length-1)go(0);else tm=setTimeout(adv,1700)}}ui()}
+ function setMode(m){setPlay(false);frz=false;M=m;if(o.build)o.build(m);dots.innerHTML='';
   modes[m].caps.forEach((c,i)=>{const d=document.createElement('span');d.className='dot';d.title='Étape '+(i+1);d.onclick=()=>{setPlay(false);go(i)};dots.appendChild(d)});
   sec.querySelectorAll('.md').forEach((b,i)=>b.classList.toggle('on',i===m));
   s=0;cur={...modes[m].st[0]};from={...cur};o.render(cur,m,0);go(0)}
  ctl.querySelector('.prev').onclick=()=>{setPlay(false);go(s-1)};
  ctl.querySelector('.next').onclick=()=>{setPlay(false);go(s+1)};
- pb.onclick=()=>setPlay(!playing);
+ pb.onclick=()=>{if(playing||(anim&&!frz)){playing=false;clearTimeout(tm);if(anim)frz=true;ui()}else setPlay(true)};
  sec.querySelectorAll('.md').forEach((b,i)=>b.onclick=()=>setMode(i));
  sec.tabIndex=-1;sec.addEventListener('pointerdown',e=>{if(!e.target.closest('input,button'))sec.focus({preventScroll:true})});
  sec.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();ctl.querySelector('.next').click()}if(e.key==='ArrowLeft'){e.preventDefault();ctl.querySelector('.prev').click()}});
  if('IntersectionObserver' in window)new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(!vis&&playing)setPlay(false)}).observe(sec);
  setMode(0);
+ return{replay(){setPlay(false);const n=modes[M].caps.length;cur={...modes[M].st[(s-1+n)%n]};go(s)}};
 }
 </script>
 <style>
@@ -86,7 +90,7 @@ button:active{transform:scale(.98)}
 .dots{display:flex;gap:6px;margin-left:8px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--bs);cursor:pointer}
 .dot.on{background:var(--text)}
-.cnt{margin-left:auto;font-size:13px;color:var(--s)}
+.cnt{margin-left:auto;font-size:13px;color:var(--s);white-space:nowrap}
 .cap{margin-top:14px;min-height:130px}
 .ttl{font-size:16px;font-weight:500}
 .txt{font-size:15px;color:var(--s);line-height:1.6;margin-top:4px}
@@ -193,6 +197,8 @@ html.mg-lock{overflow:hidden}
 .mg-panels{display:none}
 }
 @media (min-width:720px) and (max-width:860px){.mg-tab{padding:0 8px}.mg-brand{margin-right:6px}}
+@media (min-width:720px) and (max-width:1000px){.mg-tab{padding:0 8px;font-size:13px}.mg-tab svg{display:none}.mg-tab.cur::after{left:8px;right:8px}}
+@media (min-width:720px) and (max-width:820px){.mg-tab{padding:0 6px}.mg-tab.cur::after{left:6px;right:6px}.mg-brand{margin-right:8px}}
 @media (prefers-reduced-motion:reduce){.mg-panel{animation:none}.mg-drawer,.mg-drawer.open,.mg-veil{transition:none}}
 /* Grand écran : animation et commandes à gauche, texte à droite, la case tient dans la fenêtre */
 @media (min-width:980px){
@@ -1304,7 +1310,129 @@ st:S,dur:()=>1300,render(v){
 </script>
 
 
-<footer>Contenu tiré des diapositives des cours 8 et 9 de BIO 1157 et de ce qu'en dit la prof. Outil de révision personnel. Flèches ← → du clavier après un clic dans une animation.</footer>
+<p class="catg" id="cat-energie">Mitochondries et chloroplastes : l'énergie (cours 10)</p>
+
+<section id="cte" style="--side:340px">
+<h2>La chaîne de transport d'électrons</h2>
+<p class="src">Cours 10, diapositives 9 à 15</p>
+<div class="card split">
+<div class="fig">
+<div class="modes"><button class="md">Voie du cytochrome c</button><button class="md">Voie de l'AOX (plantes)</button><button class="md">NADH de la glycolyse</button></div>
+<svg id="ct-svg" width="100%" viewBox="0 0 680 345" role="img">
+<title>Chaîne de transport d'électrons</title>
+<desc>Coupe de la membrane interne mitochondriale : complexes I à IV, ubiquinone, cytochrome c, oxydase alternative, déshydrogénase externe et ATP synthétase. Les électrons vont du NADH à l'O₂ pendant que des H⁺ sont pompés vers l'espace intermembranaire, puis redescendent par l'ATP synthétase.</desc>
+<text class="ts" x="24" y="24">Espace intermembranaire</text>
+<text class="ts" x="24" y="334">Matrice</text>
+<rect x="20" y="145" width="640" height="55" fill="#888780" fill-opacity=".14"/>
+<line x1="20" y1="145" x2="660" y2="145" stroke="#888780" stroke-width="1"/>
+<line x1="20" y1="200" x2="660" y2="200" stroke="#888780" stroke-width="1"/>
+<text class="ts" x="487" y="176">Membrane interne</text>
+<g class="c-teal hk" id="ct-cI"><rect x="50" y="112" width="70" height="122" rx="10" stroke-width=".5"/><text class="th" x="85" y="128" text-anchor="middle" dominant-baseline="central">I</text></g>
+<g class="c-teal hk" id="ct-cII"><rect x="154" y="160" width="44" height="68" rx="8" stroke-width=".5"/><text class="th" x="176" y="174" text-anchor="middle" dominant-baseline="central">II</text></g>
+<g class="c-teal hk" id="ct-cIII"><rect x="270" y="114" width="65" height="114" rx="10" stroke-width=".5"/><text class="th" x="302" y="130" text-anchor="middle" dominant-baseline="central">III</text></g>
+<g class="c-teal hk" id="ct-cIV"><rect x="410" y="112" width="65" height="120" rx="10" stroke-width=".5"/><text class="th" x="442" y="128" text-anchor="middle" dominant-baseline="central">IV</text></g>
+<g id="ct-xs" class="hk"><line x1="276" y1="120" x2="329" y2="222" stroke="#E24B4A" stroke-width="3"/><line x1="329" y1="120" x2="276" y2="222" stroke="#E24B4A" stroke-width="3"/><line x1="416" y1="118" x2="469" y2="226" stroke="#E24B4A" stroke-width="3"/><line x1="469" y1="118" x2="416" y2="226" stroke="#E24B4A" stroke-width="3"/></g>
+<g id="ct-aox" class="c-coral hk"><rect x="204" y="202" width="48" height="24" rx="12" stroke-width=".5"/><text class="ts" x="228" y="214" text-anchor="middle" dominant-baseline="central">AOX</text></g>
+<g id="ct-xdh" class="c-teal hk"><rect x="203" y="124" width="54" height="24" rx="6" stroke-width=".5"/><text class="ts" x="230" y="136" text-anchor="middle" dominant-baseline="central">DH ext.</text></g>
+<g class="c-gray"><rect x="600" y="140" width="30" height="62" rx="6" stroke-width=".5"/><rect x="589" y="214" width="52" height="52" rx="26" stroke-width=".5"/></g>
+<line x1="615" y1="202" x2="615" y2="214" stroke="#888780" stroke-width="3"/>
+<line id="ct-rot" x1="615" y1="240" x2="615" y2="220" stroke="#888780" stroke-width="3" stroke-linecap="round"/>
+<text class="ts" x="615" y="284" text-anchor="middle">ATP synthétase</text>
+<text class="ts" x="85" y="254" text-anchor="middle">NADH DH</text>
+<text class="ts hk" id="ct-nm2" x="176" y="254" text-anchor="middle">Succ. DH</text>
+<text class="ts" x="302" y="254" text-anchor="middle">cyt b-c₁</text>
+<text class="ts" x="442" y="254" text-anchor="middle">cyt c oxydase</text>
+<text class="th" id="ct-lN" x="85" y="300" text-anchor="middle">NADH</text>
+<text class="th" id="ct-lS" x="176" y="300" text-anchor="middle">Succinate</text>
+<text class="th" id="ct-lO" x="442" y="300" text-anchor="middle">½ O₂ + 2 H⁺</text>
+<text class="th" id="ct-lA" x="615" y="308" text-anchor="middle">ADP + Pi</text>
+<text class="th" id="ct-lX" x="228" y="300" text-anchor="middle">½ O₂ + 2 H⁺</text>
+<text class="th" id="ct-lG" x="230" y="64" text-anchor="middle">NADH</text>
+<text class="ts" id="ct-heat" x="228" y="187" text-anchor="middle" style="fill:#BA7517">chaleur</text>
+<g id="ct-cytc"><g class="c-purple hk" id="ct-cytcb"><rect x="-12" y="-12" width="24" height="24" rx="12" stroke-width=".5"/><text class="ts" text-anchor="middle" dominant-baseline="central">c</text></g></g>
+<g id="ct-q"><g class="c-purple hk" id="ct-qb"><rect x="-19" y="-12" width="38" height="24" rx="12" stroke-width=".5"/><text class="ts" id="ct-qt" text-anchor="middle" dominant-baseline="central">Q</text></g></g>
+<g id="ct-q2"><g class="c-purple"><rect x="-19" y="-12" width="38" height="24" rx="12" stroke-width=".5"/><text class="ts" id="ct-q2t" text-anchor="middle" dominant-baseline="central">Q</text></g></g>
+<g id="ct-pool"></g>
+<g id="ct-hm"></g>
+<g id="ct-el"></g>
+</svg>
+<div class="lg"><span><i style="background:#EF9F27;border-color:#854F0B"></i>Électron (e⁻)</span><span><b style="color:#D85A30;font-weight:500;font-size:13px">H⁺</b>Proton</span><span><i class="sq" style="background:var(--teal-f);border-color:var(--teal-s)"></i>Complexe</span><span><i class="sq" style="background:var(--purple-f);border-color:var(--purple-s)"></i>Transporteur mobile</span></div>
+</div>
+<div class="side"><div class="cap"><div class="ttl" id="ct-ttl"></div><div class="txt"></div><p class="note" id="ct-note"></p></div>
+<div style="margin-top:14px;font-size:12px;color:var(--s)">Énergie libre des e⁻ suivis (qualitatif)</div>
+<div style="height:8px;background:var(--hover);border:.5px solid var(--b);border-radius:4px;overflow:hidden;margin-top:6px"><div id="ct-ebar" style="height:100%;width:0;background:#EF9F27;transition:width .8s"></div></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px">
+<button id="ct-rep">Rejouer l'étape</button>
+<label style="font-size:13px;color:var(--s);display:inline-flex;align-items:center;gap:6px">Vitesse
+<select id="ct-sp" style="font:inherit;font-size:13px;color:var(--text);background:var(--card);border:.5px solid var(--bs);border-radius:8px;padding:6px 8px"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option></select></label></div>
+<p class="note">Le bouton pause gèle l'étape en cours. Valeurs de H⁺ par complexe (4, 4, 2 par paire d'électrons) et 4 H⁺ par ATP : compléments hors diapo, signalés dans le texte.</p>
+</div>
+</div>
+</section>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById('ct-'+i);
+const mk=(par,html)=>{const g=document.createElementNS(NS,'g');g.innerHTML=html;$(par).appendChild(g);return g};
+const HT='<text class="ts" text-anchor="middle" dominant-baseline="central" style="fill:#D85A30;font-weight:500">H⁺</text>';
+const E=[0,1,2,3].map(()=>mk('el','<circle r="5" fill="#EF9F27" stroke="#854F0B" stroke-width="1"/>'));
+const H=[0,1,2,3].map(()=>mk('hm',HT));
+const P=[...Array(14)].map(()=>mk('pool',HT));
+const slot=i=>[300+(i%8)*34,i<8?52:86];
+const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const k=(t,a,b)=>ez(cl((t-a)/(b-a)));
+const at=(el,x,y,o=1)=>{el.setAttribute('transform',`translate(${x},${y})`);el.style.opacity=o};
+const L=(p,q,u)=>[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];
+function pth(pts,u){const n=pts.length-1,s=Math.min(n-1,Math.floor(u*n));return L(pts[s],pts[s+1],u*n-s)}
+const tx=(id,s)=>{$(id).textContent=s};
+const vis=(id,o)=>{$(id).style.opacity=o};
+let gain=0;
+function pump(i,x,t0,sl,t){const u=k(t,t0,t0+2.4);if(t<t0){at(H[i],x,236,0);return}if(u>=1){at(H[i],0,0,0);gain++;return}const p=pth([[x,236],[x,104],slot(sl)],u);at(H[i],p[0],p[1],1)}
+function eMove(i,a,b,t,t0,t1,o=1){const p=L(a,b,k(t,t0,t1));at(E[i],p[0],p[1],o)}
+const Q0=[140,172],QIII=[256,172],C3=[347,124],C4=[398,124];
+const MD=[
+{base(){},steps:[
+{t:"Vue d'ensemble",d:"La chaîne se trouve dans la membrane interne, au niveau des crêtes. Les électrons descendent le potentiel redox, du NADH jusqu'à l'accepteur final, l'O₂. Pendant ce transfert, des H⁺ sont pompés de la matrice vers l'espace intermembranaire par les complexes I, III et IV.",dur:.6,pump:0,en:0,f(){}},
+{t:"1. Le NADH cède 2 e⁻ au complexe I",d:"Le complexe I est la NADH déshydrogénase. Le NADH y est oxydé en NAD⁺ + H⁺, et ses deux électrons entrent dans la chaîne.",dur:4,pump:0,en:100,f(t){eMove(0,[78,286],[78,190],t,.6,3);eMove(1,[92,286],[92,190],t,.6,3);if(t>2.2)tx('lN','NAD⁺ + H⁺')}},
+{t:"2. Le complexe I pompe des H⁺ et réduit l'ubiquinone",d:"Pendant que les électrons le traversent, le complexe I pompe des H⁺ de la matrice vers l'espace intermembranaire. Les 2 e⁻ passent à l'ubiquinone (Q), qui devient QH₂.",n:"4 H⁺ par paire d'électrons : valeur classique, complément hors diapo.",dur:6,pump:4,en:70,f(t){tx('lN','NAD⁺ + H⁺');eMove(0,[78,190],[134,158],t,1,4.5);eMove(1,[92,190],[146,158],t,1,4.5);[62,74,96,108].forEach((x,i)=>pump(i,x,.4+i*.5,this.p0+i,t));if(t>4.5)tx('qt','QH₂')}},
+{t:"3. Autre entrée : le complexe II",d:"Le complexe II est la succinate déshydrogénase, une enzyme du cycle de Krebs. L'oxydation du succinate en fumarate fournit 2 e⁻ (par le FADH₂), qui passent eux aussi à une ubiquinone. La diapo ne nomme que les complexes I, III et IV comme pompes à H⁺.",n:"C'est une entrée parallèle. Ensuite, on continue à suivre les électrons venus du NADH.",dur:5,pump:0,en:70,f(t){tx('lN','NAD⁺ + H⁺');tx('qt','QH₂');at(E[0],134,158,.35);at(E[1],146,158,.35);vis('qb',.35);at($('q2'),222,172,1);if(t>2)tx('lS','Fumarate');if(t<2.8){eMove(2,[170,286],[176,206],t,.5,2.5);eMove(3,[182,286],[176,206],t,.5,2.5)}else{eMove(2,[176,206],[216,158],t,2.8,4.4);eMove(3,[176,206],[228,158],t,2.8,4.4)}if(t>4.4)tx('q2t','QH₂')}},
+{t:"4. L'ubiquinone diffuse dans la membrane",d:"L'ubiquinone est le transporteur non protéique de la chaîne. Soluble dans la membrane interne, elle porte ses 2 e⁻ jusqu'au complexe III.",dur:4,pump:0,en:70,f(t){tx('lN','NAD⁺ + H⁺');tx('qt','QH₂');const p=L(Q0,QIII,k(t,.5,3.5));at($('q'),p[0],p[1]);at(E[0],p[0]-6,158);at(E[1],p[0]+6,158)}},
+{t:"5. Le complexe III pompe des H⁺ et réduit le cytochrome c",d:"Le complexe cytochrome b-c₁ reçoit les 2 e⁻ du QH₂, pompe des H⁺, puis cède les électrons au cytochrome c un à la fois : un cytochrome, avec son hème, ne porte qu'un électron.",n:"4 H⁺ libérés par paire d'électrons : valeur classique, complément hors diapo.",dur:6,pump:4,en:45,f(t){tx('lN','NAD⁺ + H⁺');tx('qt',t>1.8?'Q':'QH₂');const q=L(QIII,Q0,k(t,2,4.5));at($('q'),q[0],q[1]);eMove(0,[250,158],[296,165],t,.4,1.8);eMove(1,[262,158],[310,182],t,.4,1.8);[284,296,308,320].forEach((x,i)=>pump(i,x,.8+i*.5,this.p0+i,t));if(t>3.6)eMove(0,[296,165],[C3[0],C3[1]-15],t,3.6,5.2)}},
+{t:"6. Le cytochrome c fait la navette vers le complexe IV",d:"Le cytochrome c est une petite protéine du côté de l'espace intermembranaire. Il ne porte qu'un électron par voyage : il en fait donc deux pour la paire d'électrons.",dur:8.4,pump:0,en:45,f(t){tx('lN','NAD⁺ + H⁺');let cx;if(t<2.2)cx=L(C3,C4,k(t,.3,2))[0];else if(t<5)cx=L(C4,C3,k(t,3.4,5))[0];else cx=L(C3,C4,k(t,6.1,7.4))[0];at($('cytc'),cx,124);if(t<2.2)at(E[0],cx,109);else eMove(0,[C4[0],109],[432,150],t,2.2,3.2);if(t<5.1)at(E[1],310,182);else if(t<6.1)eMove(1,[310,182],[C3[0],109],t,5.1,6);else if(t<7.4)at(E[1],cx,109);else eMove(1,[C4[0],109],[452,150],t,7.4,8.2)}},
+{t:"7. Le complexe IV réduit l'O₂ en H₂O",d:"L'oxydase à cytochrome c est au bout de la chaîne. Son centre Fe-Cu rassemble 4 e⁻ pour réduire une molécule d'O₂ entière. Pour une paire d'électrons : 2 H⁺ + ½ O₂ → H₂O. Le complexe IV pompe aussi des H⁺.",n:"2 H⁺ pompés par paire : valeur classique, hors diapo. Ce long chemin maximise le pompage des H⁺, mais augmente le risque de produire des ROS.",dur:6,pump:2,en:5,f(t){tx('lN','NAD⁺ + H⁺');at($('cytc'),C4[0],124);const o=t>3.4?1-cl((t-3.4)/.6):1;eMove(0,[432,150],[436,284],t,1.2,3.4,o);eMove(1,[452,150],[448,284],t,1.2,3.4,o);[430,454].forEach((x,i)=>pump(i,x,.5+i*.5,this.p0+i,t));if(t>3.6)tx('lO','H₂O')}},
+{t:"8. Le gradient de H⁺ : la force proton-motrice",d:"L'espace intermembranaire est maintenant riche en H⁺. Ce gradient, établi grâce aux réactions redox, s'appelle la force proton-motrice : c'est la théorie chimiosmotique.",dur:4,pump:0,en:0,pulse:1,f(){tx('lN','NAD⁺ + H⁺');tx('lO','H₂O');at($('cytc'),C4[0],124)}},
+{t:"9. L'ATP synthétase utilise le gradient",d:"Les H⁺ redescendent vers la matrice par F₀. Leur passage fait tourner le rotor et change la conformation de F₁, où l'ADP + Pi devient de l'ATP. Cette façon de produire l'ATP s'appelle la phosphorylation oxydative.",n:"4 H⁺ par ATP : 3 pour le former, 1 pour le libérer, comme au cours 3.",dur:7.6,pump:-4,en:0,f(t){tx('lN','NAD⁺ + H⁺');tx('lO','H₂O');at($('cytc'),C4[0],124);let ang=0;for(let i=0;i<4;i++){const t0=.5+i*1.3,u=k(t,t0,t0+2.2),s=this.p0-4+i;if(t>=t0){gain--;const p=pth([slot(s),[615,108],[615,262]],u);at(H[i],p[0],p[1],u>=1?0:1)}ang+=90*u}$('rot').setAttribute('transform',`rotate(${ang} 615 240)`);if(t>6.9)tx('lA','ATP')}}
+]},
+{base(){vis('aox',1);['cIII','cIV','cytcb','cII'].forEach(id=>vis(id,.3));tx('lS','');vis('nm2',0)},steps:[
+{t:"Vue d'ensemble",d:"Chez les plantes, l'oxydase alternative (AOX) se trouve sur la face matricielle de la membrane interne. Elle accepte les électrons directement de l'ubiquinone.",n:"Centre carboxylate di-Fe, fait avec 4 glutamates.",dur:.6,pump:0,en:0,f(){}},
+{t:"1. Le NADH passe par le complexe I",d:"Comme dans la voie normale : le NADH cède ses 2 e⁻ au complexe I, qui pompe des H⁺ et réduit l'ubiquinone en QH₂.",dur:6.5,pump:4,en:70,f(t){if(t>1.6)tx('lN','NAD⁺ + H⁺');if(t<2.6){eMove(0,[78,286],[78,190],t,.3,2);eMove(1,[92,286],[92,190],t,.3,2)}else{eMove(0,[78,190],[134,158],t,2.6,4.6);eMove(1,[92,190],[146,158],t,2.6,4.6)}[62,74,96,108].forEach((x,i)=>pump(i,x,1+i*.5,this.p0+i,t));if(t>4.6)tx('qt','QH₂')}},
+{t:"2. L'AOX réduit directement l'O₂",d:"Les électrons quittent la chaîne par l'AOX, sans passer par les complexes III et IV. Ils se stabilisent très vite avec l'O₂ au lieu de le faire par étapes, et l'énergie libre libérée est dégagée sous forme de chaleur.",dur:6,pump:0,en:5,f(t){tx('lN','NAD⁺ + H⁺');vis('lX',1);tx('qt',t>2.2?'Q':'QH₂');const o=t>4.2?1-cl((t-4.2)/.6):1;if(t<2.6){eMove(0,[134,158],[220,214],t,.5,2.2);eMove(1,[146,158],[236,214],t,.5,2.2)}else{eMove(0,[220,214],[222,286],t,2.6,4.2,o);eMove(1,[236,214],[234,286],t,2.6,4.2,o)}if(t>4.2)tx('lX','H₂O');if(t>2.5)vis('heat',.55+.45*Math.cos((t-2.5)*3))}},
+{t:"3. Bilan de la voie de l'AOX",d:"Seul le complexe I a pompé des H⁺ : le gradient est plus faible et la production d'ATP diminue. En échange, il y a moins de ROS, de la chaleur (chez les Aracées), et la plante peut fabriquer des acides aminés sans fabriquer d'ATP.",dur:.6,pump:0,en:0,f(){tx('lN','NAD⁺ + H⁺');vis('lX',1);tx('lX','H₂O');vis('xs',1);vis('heat',1)}}
+]},
+{base(){vis('xdh',1);vis('lG',1);vis('nm2',0);tx('lS','');vis('lN',0)},steps:[
+{t:"Vue d'ensemble",d:"Le NADH produit par la glycolyse reste du côté de l'espace intermembranaire, car la membrane interne est imperméable au NADH. Il ne peut donc pas atteindre le complexe I, dont le site est du côté de la matrice.",dur:.6,pump:0,en:0,f(){at($('q2'),230,172,1)}},
+{t:"1. Une déshydrogénase externe prend les électrons",d:"Une déshydrogénase placée sur la face de l'espace intermembranaire oxyde ce NADH et passe ses 2 e⁻ à l'ubiquinone.",n:"La diapo ne montre aucun pompage de H⁺ par cette enzyme.",dur:6,pump:0,en:70,f(t){at($('q2'),230,172,1);if(t>2.2)tx('lG','NAD⁺ + H⁺');if(t<3){eMove(0,[224,78],[224,136],t,.5,2.4);eMove(1,[236,78],[236,136],t,.5,2.4)}else{eMove(0,[224,136],[224,158],t,3,4.6);eMove(1,[236,136],[236,158],t,3,4.6)}if(t>4.6)tx('q2t','QH₂')}},
+{t:"2. La suite est la même",d:"L'ubiquinone réduite rejoint le complexe III, puis les électrons passent par le cytochrome c et le complexe IV (ou par l'AOX chez les plantes). Ces électrons sautent le complexe I, donc ses H⁺ ne sont pas pompés.",dur:4,pump:0,en:70,f(t){tx('lG','NAD⁺ + H⁺');tx('q2t','QH₂');const p=L([230,172],QIII,k(t,.3,2.6));at($('q2'),p[0],p[1]);at(E[0],p[0]-6,158);at(E[1],p[0]+6,158)}}
+]}];
+MD.forEach(m=>{let c=0;m.steps.forEach(s=>{s.p0=c;c+=s.pump})});
+function reset(){E.forEach(e=>at(e,0,0,0));H.forEach(h=>at(h,0,0,0));at($('q'),Q0[0],Q0[1]);at($('q2'),0,0,0);at($('cytc'),C3[0],C3[1]);
+ tx('qt','Q');tx('q2t','Q');tx('lN','NADH');tx('lS','Succinate');tx('lO','½ O₂ + 2 H⁺');tx('lA','ADP + Pi');tx('lX','½ O₂ + 2 H⁺');tx('lG','NADH');
+ ['lX','lG','heat','xs','aox','xdh'].forEach(id=>vis(id,0));['cI','cII','cIII','cIV','cytcb','qb','nm2','lN'].forEach(id=>vis(id,1));$('rot').removeAttribute('transform')}
+const inv=e=>e<.5?Math.sqrt(e/2):1-Math.sqrt(2*(1-e))/2;
+let SP=1;
+function draw(v,m,s){const md=MD[m],st=md.steps[s],t=inv(cl(v['u'+s]))*st.dur;
+ reset();md.base();gain=0;st.f.call(st,t);
+ const n=Math.max(0,st.p0+gain);P.forEach((p,i)=>{const q=slot(i);at(p,q[0],q[1],i<n?(st.pulse?.55+.45*Math.cos(t*2.4):1):0)});
+ $('ttl').textContent=st.t;$('note').textContent=st.n||'';$('ebar').style.width=st.en+'%'}
+const N=Math.max(...MD.map(m=>m.steps.length));
+const stOf=m=>MD[m].steps.map((_,s)=>{const o={};for(let j=0;j<N;j++)o['u'+j]=j===s?1:0;return o});
+const S=Stepper('cte',{modes:MD.map((m,i)=>({caps:m.steps.map(s=>s.d),st:stOf(i)})),dur:(s,m)=>MD[m].steps[s].dur*1000/SP,render:draw});
+$('rep').onclick=()=>S.replay();
+$('sp').onchange=e=>{SP=+e.target.value};
+})();
+</script>
+
+
+<footer>Contenu tiré des diapositives des cours 8 à 10 de BIO 1157 et de ce qu'en dit la prof. Outil de révision personnel. Flèches ← → du clavier après un clic dans une animation.</footer>
 </main>
 <script>
 const TB=document.getElementById('theme');
@@ -1336,7 +1464,9 @@ const MENU=[
 {id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6, 14 à 17 et 23',cat:'cat-golgi',k:'blue',items:[
  {id:'ciblage',t:'Rabs et SNAREs',d:'Le GEF active la Rab, puis tethering, docking et fusion',k:"Rab GTPase RAS GEF GDP GTP membrane donneuse cible COP-II Sar1 effecteur protéine d'arrimage tethering docking fusion v-SNARE t-SNARE cargo"},
  {id:'golgines',t:'Les golgines',d:'Le filet de la matrice extra-golgienne qui pêche les vésicules',k:"golgine matrice extra-golgienne coiled-coil super hélice C-terminal N-terminal 600 nm flexibilité Rab Arf identité vésiculaire pêche fusion SNARE empilement citernes mitochondrie ribosomes"},
- {id:'retrait',t:'Retrait de membranes',d:'Les vésicules fusionnent, la clathrine retourne au Golgi',k:"retrait de membranes recyclage clathrine cargo concentration vésicule de sécrétion immature mature trans-Golgi fusion bourgeonnement"}]}];
+ {id:'retrait',t:'Retrait de membranes',d:'Les vésicules fusionnent, la clathrine retourne au Golgi',k:"retrait de membranes recyclage clathrine cargo concentration vésicule de sécrétion immature mature trans-Golgi fusion bourgeonnement"}]},
+{id:'energie',tab:'Énergie',titre:"Mitochondries et chloroplastes : l'énergie",src:'Cours 10, diapositives 9 à 15',cat:'cat-energie',k:'red',items:[
+ {id:'cte',t:"Chaîne de transport d'électrons",d:"Du NADH à l'O₂, le pompage des H⁺, puis l'ATP synthétase",k:"chaîne de transport d'électrons CTE respiration complexe I II III IV NADH déshydrogénase succinate FADH2 ubiquinone cytochrome c oxydase Fe-Cu hème potentiel redox oxydase alternative AOX chaleur Aracées glycolyse déshydrogénase externe gradient force proton-motrice chimiosmose ATP synthétase F0 F1 phosphorylation oxydative"}]}];
 
 const $=id=>document.getElementById('mg-'+id),RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOVER=matchMedia('(hover:hover) and (pointer:fine)'),MOB=matchMedia('(max-width:719px)');
