@@ -1310,6 +1310,81 @@ st:S,dur:()=>1300,render(v){
 </script>
 
 
+<section id="clathrine">
+<h2>La formation des vésicules de clathrine</h2>
+<p class="src">Cours 9, diapositives 30 et 31</p>
+<div class="card split">
+<div class="fig">
+<svg id="cv-svg" width="100%" viewBox="0 0 680 310" role="img">
+<title>Formation d'une vésicule de clathrine au trans-Golgi</title>
+<desc>Les hydrolases portant le M6P se lient à leur récepteur, les adaptines lient le récepteur puis la clathrine, les triskèles courbent la membrane, la dynamine pince le col grâce au GTP, puis la vésicule détachée perd son manteau de clathrine et expose ses Rabs et SNAREs. À droite, un triskèle : trois chaînes lourdes et trois chaînes légères.</desc>
+<text class="ts" x="50" y="60">Cytosol</text>
+<text class="ts" x="50" y="292">Lumière du trans-Golgi</text>
+<g fill="none" stroke="#888780" stroke-width="6" stroke-linecap="round">
+<path id="cv-m0" d="M40 250 H440"/>
+<path id="cv-m3" d="M40 250 H220 C260 250 255 190 300 190 C345 190 340 250 380 250 H440"/>
+<path id="cv-m4" d="M40 250 H250 C280 250 282 238 282 225 A38 38 0 1 1 318 225 C318 238 320 250 350 250 H440"/>
+<path id="cv-m5" d="M40 250 H262 C290 250 296 240 296 228 A36 36 0 1 1 304 228 C304 240 310 250 338 250 H440"/>
+<circle id="cv-ves" r="34"/>
+</g>
+<g id="cv-dyn" fill="none" stroke="#D85A30" stroke-width="3"><ellipse cx="0" cy="-8" rx="24" ry="4"/><ellipse cx="0" cy="0" rx="24" ry="4"/><ellipse cx="0" cy="8" rx="24" ry="4"/></g>
+<text id="cv-gtp" class="ts" x="384" y="244">GTP → GDP + Pi</text>
+<g id="cv-units"></g>
+<g id="cv-rs">
+<rect x="398" y="73" width="10" height="10" rx="2" fill="#E5C13A" stroke="#A88A1A" stroke-width=".5"/><text class="ts" x="414" y="72">Rab</text>
+<line x1="352" y1="72" x2="362" y2="84" stroke="#D0453A" stroke-width="4" stroke-linecap="round"/><text class="ts" x="346" y="70" text-anchor="end">v-SNARE</text>
+</g>
+<g id="cv-ins">
+<text class="th" x="480" y="70">Un triskèle</text>
+<path id="cv-big" fill="none" stroke="#3B8C3F" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path id="cv-light" fill="none" stroke="#97C459" stroke-width="5" stroke-linecap="round"/>
+<line x1="480" y1="232" x2="494" y2="232" stroke="#3B8C3F" stroke-width="5" stroke-linecap="round"/><text class="ts" x="502" y="236">Chaîne lourde ×3</text>
+<line x1="480" y1="252" x2="494" y2="252" stroke="#97C459" stroke-width="5" stroke-linecap="round"/><text class="ts" x="502" y="256">Chaîne légère ×3</text>
+</g>
+</svg>
+<div class="lg"><span><i class="sq" style="background:var(--blue-f);border-color:var(--blue-s)"></i>Récepteur du M6P</span><span><i style="background:var(--teal-f);border-color:var(--teal-s)"></i>Hydrolase acide</span><span><i style="background:var(--amber-f);border-color:var(--amber-s)"></i>M6P</span><span><i class="sq" style="background:var(--purple-f);border-color:var(--purple-s)"></i>Adaptine</span><span><i class="ln" style="background:#3B8C3F"></i>Clathrine (triskèle)</span><span><i class="ln" style="background:#D85A30"></i>Dynamine</span><span><i class="sq" style="background:#E5C13A;border-color:#A88A1A"></i>Rab</span><span><i class="ln" style="background:#D0453A"></i>v-SNARE</span></div>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<p class="note">Le nombre de récepteurs et de triskèles est schématique, et chaque triskèle est dessiné en petit sur le manteau. La diapositive 31 dit que la vésicule perd son manteau de clathrine : les adaptines restent donc dessinées, faute d'indication. La position de la dynamine au col suit le schéma de la diapositive.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById('cv-'+i),R=Math.PI/180,K=[0,1,2,3,4];
+function tri(cx,cy,s){let d='';for(const a of [-90,30,150]){const x1=cx+26*s*Math.cos(a*R),y1=cy+26*s*Math.sin(a*R),x2=x1+20*s*Math.cos((a+50)*R),y2=y1+20*s*Math.sin((a+50)*R);d+=`M${cx} ${cy}L${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`}return d}
+function light(cx,cy){let d='';for(const a of [-90,30,150]){const px=-Math.sin(a*R)*5,py=Math.cos(a*R)*5;d+=`M${(cx+6*Math.cos(a*R)+px).toFixed(1)} ${(cy+6*Math.sin(a*R)+py).toFixed(1)}L${(cx+16*Math.cos(a*R)+px).toFixed(1)} ${(cy+16*Math.sin(a*R)+py).toFixed(1)}`}return d}
+$('big').setAttribute('d',tri(565,148,1));$('light').setAttribute('d',light(565,148));
+const U=K.map(()=>{const g=document.createElementNS(NS,'g');
+ g.innerHTML=`<circle cx="0" cy="20" r="6" style="fill:var(--teal-f);stroke:var(--teal-s)" stroke-width=".5"/><circle cx="0" cy="12" r="3.5" style="fill:var(--amber-f);stroke:var(--amber-s)" stroke-width=".5"/><g class="c-blue"><rect x="-3" y="-9" width="6" height="18" rx="2" stroke-width=".5"/></g><g class="cv-ad"><rect class="c-purple" x="-8" y="-21" width="16" height="9" rx="2" stroke-width=".5"/></g><g class="cv-cl"><path d="${tri(0,-32,.36)}" fill="none" stroke="#3B8C3F" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+ $('units').appendChild(g);return{g,ad:g.querySelector('.cv-ad'),cl:g.querySelector('.cv-cl')}});
+function along(id,thr){const p=$(id),L=p.getTotalLength();let a=-1,b=-1;for(let l=0;l<=L;l++){if(p.getPointAtLength(l).y<thr){if(a<0)a=l;b=l}}
+ return K.map(k=>{const l=a+(b-a)*(.1+.8*k/4),q=p.getPointAtLength(l),q1=p.getPointAtLength(l-1),q2=p.getPointAtLength(l+1);return[q.x,q.y,Math.atan2(q2.y-q1.y,q2.x-q1.x)/R]})}
+function circ(cx,cy){return K.map(k=>{const f=(-90+72*(k-2))*R;return[cx+34*Math.cos(f),cy+34*Math.sin(f),Math.atan2(Math.cos(f),-Math.sin(f))/R]})}
+const flat=K.map(k=>[240+30*k,250,0]);
+const P=[flat,flat,flat,along('m3',246),along('m4',222),along('m5',224),circ(300,180),circ(380,110)];
+const MB=[0,0,0,3,4,5,0,0];
+const S=P.map((pos,i)=>{const v={o0:+(MB[i]===0),o3:+(MB[i]===3),o4:+(MB[i]===4),o5:+(MB[i]===5),vo:+(i>=6),vx:i>=7?380:300,vy:i>=7?110:180,
+ ad:+(i>=1),cl:+(i>=2&&i<7),co:+(i>=7),dy:+(i===4||i===5),ds:i>=5?.3:1,gt:+(i===5),rs:+(i===7),ins:(i===2||i===3)?1:.45};
+ pos.forEach(([x,y,t],k)=>{v['x'+k]=x;v['y'+k]=y;v['t'+k]=t});return v});
+Stepper('clathrine',{caps:[
+"Cargaison. Dans le trans-Golgi, les hydrolases acides portant le M6P se lient au récepteur membranaire du M6P.",
+"Adaptines. Les vésicules de clathrine se forment autour de leur cargaison grâce aux adaptines, qui lient le récepteur du M6P d'un côté.",
+"Clathrine. De l'autre côté, les adaptines lient la clathrine. Son unité est le triskèle : 3 grosses protéines (chaînes lourdes) et 3 petites (chaînes légères).",
+"Courbure. Chaque triskèle est courbé : en se chevauchant, les triskèles forment un manteau épais qui courbe la membrane.",
+"Bourgeon. Le bourgeon devient sphérique. Une dynamine, une GTPase, est nécessaire pour le pincement final.",
+"Pincement. La dynamine se tord grâce à l'énergie libérée par l'hydrolyse du GTP et détache la vésicule de la membrane donneuse.",
+"Vésicule détachée. Le chevauchement des triskèles forme un manteau épais sur une sphère : la vésicule ressemble à un panier d'osier.",
+"Perte du manteau. La vésicule perd son manteau de clathrine : la clathrine est recyclée et les Rabs et SNAREs sont exposées. Le manteau de clathrine est plus épais que celui des COP."],
+st:S,dur:()=>1300,render(v){
+ ['0','3','4','5'].forEach(m=>$('m'+m).setAttribute('opacity',v['o'+m]));
+ $('ves').setAttribute('opacity',v.vo);$('ves').setAttribute('cx',v.vx);$('ves').setAttribute('cy',v.vy);
+ U.forEach((u,k)=>{u.g.setAttribute('transform',`translate(${v['x'+k]} ${v['y'+k]}) rotate(${v['t'+k]})`);u.ad.setAttribute('opacity',v.ad);
+  u.cl.setAttribute('opacity',v.cl);u.cl.setAttribute('transform',`translate(0 ${-18*v.co})`)});
+ $('dyn').setAttribute('opacity',v.dy);$('dyn').setAttribute('transform',`translate(300 236) scale(${v.ds} 1)`);
+ $('gtp').setAttribute('opacity',v.gt);$('rs').setAttribute('opacity',v.rs);$('ins').setAttribute('opacity',v.ins);}});
+})();
+</script>
+
 <p class="catg" id="cat-energie">Mitochondries et chloroplastes : l'énergie (cours 10)</p>
 
 <section id="cte" style="--side:340px">
@@ -1461,10 +1536,11 @@ const MENU=[
  {id:'srp',t:'SRP et site A',d:'La SRP lie le PSIT et met la traduction en pause',k:'SRP particule de reconnaissance du signal poche hydrophobe GTPase ARN site A ARNt pause traduction'},
  {id:'recepteur',t:'Récepteur de la SRP',d:'GTP hydrolysé, PSIT relâché, la traduction reprend',k:'récepteur de la SRP GTP GDP translocateur Sec61 recyclage reprise traduction'},
  {id:'sat',t:'Soluble ou membranaire',d:"Le SAT ne traverse pas le translocateur et reste dans la membrane",k:"SAT séquence d'arrêt de transfert stop-transfer protéine membranaire transmembranaire soluble hélice alpha hydrophobe centre hydrophile couture signal peptidase incorporation"}]},
-{id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6, 14 à 17 et 23',cat:'cat-golgi',k:'blue',items:[
+{id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6, 14 à 17, 23, 30 et 31',cat:'cat-golgi',k:'blue',items:[
  {id:'ciblage',t:'Rabs et SNAREs',d:'Le GEF active la Rab, puis tethering, docking et fusion',k:"Rab GTPase RAS GEF GDP GTP membrane donneuse cible COP-II Sar1 effecteur protéine d'arrimage tethering docking fusion v-SNARE t-SNARE cargo"},
  {id:'golgines',t:'Les golgines',d:'Le filet de la matrice extra-golgienne qui pêche les vésicules',k:"golgine matrice extra-golgienne coiled-coil super hélice C-terminal N-terminal 600 nm flexibilité Rab Arf identité vésiculaire pêche fusion SNARE empilement citernes mitochondrie ribosomes"},
- {id:'retrait',t:'Retrait de membranes',d:'Les vésicules fusionnent, la clathrine retourne au Golgi',k:"retrait de membranes recyclage clathrine cargo concentration vésicule de sécrétion immature mature trans-Golgi fusion bourgeonnement"}]},
+ {id:'retrait',t:'Retrait de membranes',d:'Les vésicules fusionnent, la clathrine retourne au Golgi',k:"retrait de membranes recyclage clathrine cargo concentration vésicule de sécrétion immature mature trans-Golgi fusion bourgeonnement"},
+ {id:'clathrine',t:'Vésicules de clathrine',d:'Adaptines, triskèles, dynamine, puis perte du manteau',k:"clathrine triskèle chaîne lourde légère adaptine récepteur M6P mannose-6-phosphate hydrolase acide trans-Golgi bourgeonnement courbure manteau dynamine GTPase GTP pincement panier d'osier Rab SNARE lysosome COP"}]},
 {id:'energie',tab:'Énergie',titre:"Mitochondries et chloroplastes : l'énergie",src:'Cours 10, diapositives 9 à 15',cat:'cat-energie',k:'red',items:[
  {id:'cte',t:"Chaîne de transport d'électrons",d:"Du NADH à l'O₂, le pompage des H⁺, puis l'ATP synthétase",k:"chaîne de transport d'électrons CTE respiration complexe I II III IV NADH déshydrogénase succinate FADH2 ubiquinone cytochrome c oxydase Fe-Cu hème potentiel redox oxydase alternative AOX chaleur Aracées glycolyse déshydrogénase externe gradient force proton-motrice chimiosmose ATP synthétase F0 F1 phosphorylation oxydative"}]}];
 
