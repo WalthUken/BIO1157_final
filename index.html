@@ -260,6 +260,96 @@ section:focus{outline:none}
 <aside class="mg-drawer" id="mg-drawer" aria-label="Menu"></aside>
 <main>
 
+<p class="catg" id="cat-division">Chromosomes et cycle cellulaire : la mitose et la méiose (cours 6)</p>
+
+<section id="division">
+<h2>La mitose et la méiose</h2>
+<p class="src">Cours 6, diapositives 5, 11 à 16 et 18 à 22</p>
+<div class="card split">
+<div class="fig">
+<div class="modes"><button class="md">Mitose</button><button class="md">Méiose</button></div>
+<svg id="dv-svg" width="100%" viewBox="0 0 680 330" role="img">
+<title>Mitose et méiose d'une cellule 2n = 4</title>
+<desc>Deux paires de chromosomes homologues, maternels en corail et paternels en bleu. En mitose, la réplication puis une division donnent deux cellules 2n identiques. En méiose, une réplication puis deux divisions, avec crossing-over en prophase I et orientation au hasard des paires en métaphase I, donnent quatre cellules n toutes différentes.</desc>
+<g id="dv-cells"></g><g id="dv-nuc"></g><g id="dv-sp"></g><g id="dv-ch"></g>
+</svg>
+<div class="lg"><span><i class="sq" style="background:#D85A30;border-color:#D85A30"></i>Chromatide maternelle</span><span><i class="sq" style="background:#378ADD;border-color:#378ADD"></i>Chromatide paternelle</span><span><i style="background:transparent;border:1.5px dashed var(--muted)"></i>Enveloppe nucléaire</span><span><i class="ln" style="background:var(--muted);height:2px"></i>Microtubule kinétochorien</span></div>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<div id="dv-bd" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div>
+<p class="note">Le nombre de chromosomes (2n = 4) est schématique : chez l'humain, 2n = 46 (diapositive 19). Seuls les microtubules kinétochoriens sont dessinés. En métaphase I, l'orientation montrée n'est qu'une des orientations possibles de chaque paire.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',$=i=>document.getElementById('dv-'+i),Mc='#D85A30',Pc='#378ADD',LL=54,SS=32;
+const CH=[['Lm',LL,Mc,Pc],['Lp',LL,Pc,Mc],['Sm',SS,Mc,Pc],['Sp',SS,Pc,Mc]];
+const IDS=CH.flatMap(c=>[c[0]+'.a',c[0]+'.b']);
+const G1={Lm:[305,150,25],Lp:[375,205,-35],Sm:[322,218,70],Sp:[382,140,-15]};
+const rad=d=>d*Math.PI/180,sq=y=>175+(y-175)*0.8;
+function S0(){return{cell:[0,1,2,3].map(()=>[340,175,150,120,1]),nuc:[0,1,2,3].map(()=>[340,175,88,80,1]),c:{}}}
+function put(s,id,x,y,r,o=1,tip=0,p=null,so=0){s.c[id]=[x,y,r,o,tip,p?p[0]:x,p?p[1]:y,so]}
+function pair(s,k,x,y,r,pa,pb,so=0){const dx=Math.cos(rad(r))*5.5,dy=Math.sin(rad(r))*5.5;put(s,k+'.a',x-dx,y-dy,r,1,0,pa,so);put(s,k+'.b',x+dx,y+dy,r,1,0,pb,so)}
+function biv(s,kl,kr,x,y,r,pl,pr,so=0){const c=Math.cos(rad(r)),n=Math.sin(rad(r));[[kl+'.a',-16.5,pl],[kl+'.b',-5.5,pl],[kr+'.a',5.5,pr],[kr+'.b',16.5,pr]].forEach(([id,o,p])=>put(s,id,x+c*o,y+n*o,r,1,0,p,so))}
+function single(s){for(const k in G1){const[x,y,r]=G1[k];put(s,k+'.a',x,y,r);put(s,k+'.b',x,y,r,0)}}
+function dup(s,pa,pb,so){for(const k in G1){const[x,y,r]=G1[k];pair(s,k,x,y,r,pa,pb,so)}}
+function cells2(s,rx=140,ry=120){s.cell=[[185,175,rx,ry,1],[185,175,rx,ry,1],[495,175,rx,ry,1],[495,175,rx,ry,1]];s.nuc=s.cell.map(c=>[c[0],175,68,64,0])}
+const noNuc=s=>s.nuc.forEach(n=>n[4]=0),wide=s=>s.cell.forEach(c=>{c[2]=180;c[3]=108});
+const mit=[],mei=[];let s;
+s=S0();single(s);mit.push(s);
+s=S0();dup(s);mit.push(s);
+s=S0();noNuc(s);dup(s,[200,175],[480,175],.35);mit.push(s);
+s=S0();noNuc(s);{let y=71;[['Lm',LL],['Sp',SS],['Lp',LL],['Sm',SS]].forEach(([k,l])=>{pair(s,k,340,y+l/2,0,[195,175],[485,175],1);y+=l+12})}mit.push(s);
+s=S0();noNuc(s);wide(s);{let y=71;[['Lm',LL],['Sp',SS],['Lp',LL],['Sm',SS]].forEach(([k,l])=>{const yy=sq(y+l/2);put(s,k+'.a',238,yy,0,1,0,[178,175],1);put(s,k+'.b',442,yy,0,1,0,[502,175],1);y+=l+12})}mit.push(s);
+s=S0();cells2(s);s.nuc.forEach(n=>n[4]=1);for(const k in G1){const[x,y,r]=G1[k];put(s,k+'.a',x-155,y,r);put(s,k+'.b',x+155,y,r)}mit.push(s);
+mei.push(mit[0],mit[1]);
+s=S0();noNuc(s);biv(s,'Lm','Lp',305,150,20,[200,175],[480,175],.35);biv(s,'Sm','Sp',378,212,-30,[200,175],[480,175],.35);mei.push(s);
+s=S0();noNuc(s);biv(s,'Lm','Lp',340,128,0,[195,175],[485,175],1);biv(s,'Sp','Sm',340,232,0,[195,175],[485,175],1);mei.push(s);
+s=S0();noNuc(s);wide(s);[['Lm',237,128,[178,175]],['Lp',443,128,[502,175]],['Sp',237,232,[178,175]],['Sm',443,232,[502,175]]].forEach(([k,x,y,p])=>pair(s,k,x,sq(y),0,p,p,1));mei.push(s);
+s=S0();cells2(s);s.nuc.forEach(n=>n[4]=1);pair(s,'Lm',165,158,15);pair(s,'Sp',208,198,-25);pair(s,'Lp',475,158,15);pair(s,'Sm',518,198,-25);mei.push(s);
+s=S0();cells2(s);pair(s,'Lm',185,147,0,[100,175],[270,175],1);pair(s,'Sp',185,215,0,[100,175],[270,175],1);pair(s,'Lp',495,147,0,[410,175],[580,175],1);pair(s,'Sm',495,215,0,[410,175],[580,175],1);mei.push(s);
+s=S0();cells2(s,148,108);[['Lm',147,185,[95,175],[275,175]],['Sp',215,185,[95,175],[275,175]],['Lp',147,495,[405,175],[585,175]],['Sm',215,495,[405,175],[585,175]]].forEach(([k,y,cx,pa,pb])=>{put(s,k+'.a',cx-55,sq(y),0,1,0,pa,1);put(s,k+'.b',cx+55,sq(y),0,1,0,pb,1)});mei.push(s);
+s=S0();s.cell=[[100,175,72,95,1],[260,175,72,95,1],[420,175,72,95,1],[580,175,72,95,1]];s.nuc=s.cell.map(c=>[c[0],175,44,52,1]);[['Lm.a','Sp.a',100],['Lm.b','Sp.b',260],['Lp.a','Sm.a',420],['Lp.b','Sm.b',580]].forEach(([l,h,cx])=>{put(s,l,cx-12,162,15);put(s,h,cx+16,196,-25)});mei.push(s);
+for(let i=2;i<mei.length;i++){mei[i]=JSON.parse(JSON.stringify(mei[i]));mei[i].c['Lm.b'][4]=1;mei[i].c['Lp.a'][4]=1}
+const obj=s=>{const a=[...s.cell.flat(),...s.nuc.flat(),...IDS.flatMap(i=>s.c[i])],o={};a.forEach((v,i)=>o['k'+i]=v);return o};
+const BD=[[[1,'2n = 4',1],[1,'2n = 4',2],[1,'2n = 4',2],[1,'2n = 4',2],[1,'2n = 4','2 → 1'],[2,'2n = 4',1]],
+[[1,'2n = 4',1],[1,'2n = 4',2],[1,'2n = 4',2],[1,'2n = 4',2],[1,'2n = 4',2],[2,'n = 2',2],[2,'n = 2',2],[2,'n = 2','2 → 1'],[4,'n = 2',1]]];
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const cellE=[0,1,2,3].map(()=>mk('ellipse',{style:'fill:var(--gray-f);stroke:var(--gray-s)','stroke-width':.8},$('cells')));
+const nucE=[0,1,2,3].map(()=>mk('ellipse',{fill:'none',style:'stroke:var(--muted)','stroke-width':1,'stroke-dasharray':'4 4'},$('nuc')));
+const lnE=IDS.map(()=>mk('line',{style:'stroke:var(--muted)','stroke-width':.8},$('sp')));
+const dtE=IDS.map(()=>mk('circle',{r:4,style:'fill:var(--s)'},$('sp')));
+const chE=IDS.map(id=>{const c=CH.find(x=>x[0]===id.slice(0,2)),g=mk('g',{},$('ch'));mk('rect',{x:-4.5,y:-c[1]/2,width:9,height:c[1],rx:4.5,fill:c[2]},g);const t=mk('rect',{x:-4.5,y:-c[1]/2,width:9,height:c[1]*0.36,rx:4.5,fill:c[3]},g);return{g,t}});
+const at=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+let lastBd='';
+function render(v,m,st){const a=i=>v['k'+i];
+ for(let i=0;i<4;i++){at(cellE[i],{cx:a(i*5),cy:a(i*5+1),rx:a(i*5+2),ry:a(i*5+3),opacity:a(i*5+4)});const j=20+i*5;at(nucE[i],{cx:a(j),cy:a(j+1),rx:a(j+2),ry:a(j+3),opacity:a(j+4)})}
+ IDS.forEach((id,n)=>{const b=40+n*8,x=a(b),y=a(b+1),o=a(b+3),q=Math.max(0,Math.min(1,a(b+7)*o));
+  at(chE[n].g,{transform:`translate(${x} ${y}) rotate(${a(b+2)})`,opacity:o});chE[n].t.setAttribute('opacity',a(b+4));
+  at(lnE[n],{x1:a(b+5),y1:a(b+6),x2:x,y2:y,opacity:q});at(dtE[n],{cx:a(b+5),cy:a(b+6),opacity:q})});
+ const B=BD[m][st],key=m+'-'+st;if(key!==lastBd){lastBd=key;const ch=(l,x)=>`<span style="font-size:13px;color:var(--s);border:.5px solid var(--b);border-radius:8px;padding:4px 10px">${l} : <b style="font-weight:500;color:var(--text)">${x}</b></span>`;
+  $('bd').innerHTML=ch('Cellules',B[0])+ch('Ploïdie',B[1])+ch('Chromatides par chromosome',B[2])}}
+Stepper('division',{dur:()=>1100,render,modes:[
+{st:mit.map(obj),caps:[
+"Interphase (G1). Cellule diploïde 2n = 4 : deux paires de chromosomes homologues, un venant de la mère et l'autre du père. Avant la réplication, chaque chromosome a 1 chromatide.",
+"Phase S. Réplication de l'ADN : chaque chromosome a maintenant 2 chromatides sœurs, tenues ensemble par les cohésines, surtout au centromère.",
+"Prophase. Les condensines condensent les chromosomes. L'enveloppe nucléaire disparaît et les deux MTOC s'éloignent pour former le fuseau mitotique.",
+"Métaphase. Tous les chromosomes sont rendus au centre de la cellule. Les chromatides sœurs de chaque chromosome sont attachées à des pôles opposés par les microtubules kinétochoriens.",
+"Anaphase. Les cohésines sont dégradées : les chromatides sœurs se séparent et migrent vers les pôles opposés (division des centromères).",
+"Télophase et cytocinèse. Une seule division donne 2 cellules filles 2n = 4. Processus conservatif : leur génotype est identique à celui de la cellule parentale."]},
+{st:mei.map(obj),caps:[
+"Interphase (G1). Cellule germinale diploïde 2n = 4 : deux paires de chromosomes homologues, un maternel et un paternel. Chaque chromosome a 1 chromatide.",
+"Phase S. Une seule phase S pour les deux divisions qui suivent. Chaque chromosome a maintenant 2 chromatides sœurs.",
+"Prophase I. Les homologues s'associent en bivalents (synapse, complexe synaptonémal). Crossing-over : échange de segments entre homologues, c'est le brassage intrachromosomique.",
+"Métaphase I. Les bivalents s'alignent au centre. Chaque paire s'oriente au hasard (ici, maternel à gauche pour une paire, paternel à gauche pour l'autre) : brassage interchromosomique.",
+"Anaphase I. Division réductionnelle : les chromosomes homologues se séparent. Les chromatides sœurs restent ensemble.",
+"Télophase I. 2 cellules haploïdes n = 2. Chaque chromosome a encore 2 chromatides.",
+"Métaphase II. Pas de nouvelle phase S. Dans chaque cellule, les chromosomes s'alignent au centre.",
+"Anaphase II. Division équationnelle : les chromatides sœurs se séparent (division des centromères à l'anaphase II).",
+"Télophase II. 4 cellules haploïdes (gamètes) n = 2, 1 chromatide par chromosome. Grâce aux deux brassages, aucune n'a le même génotype que la cellule parentale."]}]});
+})();
+</script>
+
 <p class="catg" id="cat-mito">Mitochondries et chloroplastes : le transport à travers deux membranes (cours 8)</p>
 
 <section id="signal">
@@ -1585,7 +1675,7 @@ $('sp').onchange=e=>{SP=+e.target.value};
 </script>
 
 
-<footer>Contenu tiré des diapositives des cours 8 à 10 de BIO 1157 et de ce qu'en dit la prof. Outil de révision personnel. Flèches ← → du clavier après un clic dans une animation.</footer>
+<footer>Contenu tiré des diapositives des cours 6 à 10 de BIO 1157 et de ce qu'en dit la prof. Outil de révision personnel. Flèches ← → du clavier après un clic dans une animation.</footer>
 </main>
 <script>
 const TB=document.getElementById('theme');
@@ -1598,6 +1688,8 @@ themeLabel();
    Une nouvelle section = une entrée dans MENU (son id, un titre court, une phrase). */
 (function(){
 const MENU=[
+{id:'division',tab:'Division',titre:'Chromosomes et cycle cellulaire',src:'Cours 6, diapositives 5, 11 à 16 et 18 à 22',cat:'cat-division',k:'green',items:[
+ {id:'division',t:'Mitose et méiose',d:'Une division et 2 cellules 2n identiques, ou deux divisions et 4 gamètes n différents',k:"mitose méiose cycle cellulaire interphase G1 phase S G2 réplication chromatide sœur cohésine condensine prophase prométaphase métaphase anaphase télophase cytocinèse fuseau MTOC kinétochore centromère homologue bivalent synapse complexe synaptonémal crossing-over enjambement brassage intrachromosomique interchromosomique réductionnelle équationnelle diploïde haploïde 2n n gamète"}]},
 {id:'mito',tab:'Mitochondries',titre:'Mitochondries et chloroplastes',src:'Cours 8, diapositives 3 à 11',cat:'cat-mito',k:'teal',items:[
  {id:'signal',t:'Signal mitochondrial',d:"L'hélice α amphiphile en N-terminal et le récepteur de TOM",k:'hélice alpha amphiphile hydrophobe chargée positivement arginine lysine roue hélicoïdale récepteur TOM20 TOM22 étiquette précurseur'},
  {id:'tomtim',t:'TOM et TIM',d:'Hsp70 des deux côtés, passage par TOM puis TIM, signal coupé',k:'TOM TIM TOM40 translocateur Hsp70 chaperonne ATP matrice espace intermembranaire peptidase Hsp60 repliement'},
