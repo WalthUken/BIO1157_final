@@ -350,6 +350,122 @@ Stepper('division',{dur:()=>1100,render,modes:[
 })();
 </script>
 
+<section id="pole">
+<h2>Le pôle du fuseau</h2>
+<p class="src">Cours 6, diapositives 13 et 15</p>
+<div class="card split">
+<div class="fig">
+<svg id="po-svg" width="100%" viewBox="0 0 680 290" role="img">
+<title>Le pôle du fuseau mitotique</title>
+<desc>Un MTOC répliqué, puis séparé en deux pôles. Les microtubules y sont ancrés par leur extrémité moins : astériens, kinétochoriens et polaires. La dynéine marche vers le pôle, la kinésine s'en éloigne.</desc>
+<g id="po-g"></g>
+</svg>
+<div class="lg"><span><i style="background:#EF9F27;border-color:#854F0B"></i>Pôle (MTOC)</span><span><i class="ln" style="background:#639922"></i>MT astérien</span><span><i class="ln" style="background:#378ADD"></i>MT kinétochorien</span><span><i class="ln" style="background:#D4537E"></i>MT polaire (chevauchant)</span><span><i style="background:#7F77DD;border-color:#7F77DD"></i>Dynéine</span><span><i style="background:#D85A30;border-color:#D85A30"></i>Kinésine</span></div>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<p class="note">Le zoom de l'étape 3 est schématique. Les couleurs des trois types de MT suivent la diapositive 13 (rose, bleu, vert). Chez les plantes, il n'y a pas de MTOC : des complexes γTuRC jouent ce rôle (diapositive 17), et les moteurs marchent dans les mêmes sens.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const PO='#EF9F27',PS='#854F0B',AST='#639922',KT='#378ADD',POL='#D4537E',K='#D85A30',D='#7F77DD',GR='#888780';
+const g=document.getElementById('po-g');
+const tx=(x,y,s,c='ts',a='middle',o=1)=>`<text class="${c}" x="${x}" y="${y}" text-anchor="${a}" opacity="${o}">${s}</text>`;
+const cell=()=>`<ellipse cx="340" cy="145" rx="285" ry="110" fill="none" style="stroke:var(--muted)" stroke-width="1"/>`;
+const mtoc=(x,y,r=11)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${PO}" stroke="${PS}" stroke-width="1"/><rect x="${x-5}" y="${y-2}" width="10" height="4" rx="1" fill="${PS}"/><rect x="${x-2}" y="${y-5}" width="4" height="10" rx="1" fill="${PS}"/>`;
+function rays(x,y,n,len,col,op=1,a0=0){let s='';for(let k=0;k<n;k++){const a=a0+k*2*Math.PI/n;s+=`<line x1="${x}" y1="${y}" x2="${x+Math.cos(a)*len}" y2="${y+Math.sin(a)*len}" stroke="${col}" stroke-width="2" stroke-linecap="round" opacity="${op}"/>`}return s}
+const YS=[105,145,185];
+function chromos(){let s='';YS.forEach(y=>{s+=`<rect x="327" y="${y-14}" width="10" height="28" rx="5" fill="#B4B2A9" stroke="#5F5E5A" stroke-width=".5"/><rect x="343" y="${y-14}" width="10" height="28" rx="5" fill="#B4B2A9" stroke="#5F5E5A" stroke-width=".5"/>`});return s}
+function spindle(op,gr){let s='';
+ [[-150,200],[-120,215],[150,200],[120,215],[180,240]].forEach(([deg,len])=>{const a=deg*Math.PI/180;s+=`<line x1="130" y1="145" x2="${130+Math.cos(a)*len*.45*gr}" y2="${145+Math.sin(a)*len*.45*gr}" stroke="${AST}" stroke-width="2" opacity="${op}"/><line x1="550" y1="145" x2="${550-Math.cos(a)*len*.45*gr}" y2="${145+Math.sin(a)*len*.45*gr}" stroke="${AST}" stroke-width="2" opacity="${op}"/>`});
+ YS.forEach(y=>{s+=`<path d="M130 145 Q230 ${y} ${130+195*gr} ${145+(y-145)*gr}" fill="none" stroke="${KT}" stroke-width="2.5" opacity="${op}"/><path d="M550 145 Q450 ${y} ${550-195*gr} ${145+(y-145)*gr}" fill="none" stroke="${KT}" stroke-width="2.5" opacity="${op}"/>`});
+ [[62,1],[72,-1],[228,1],[218,-1]].forEach(([y,d])=>{const x0=d>0?130:550;s+=`<path d="M${x0} 145 Q${x0+d*70} ${y} ${x0+d*290*gr} ${y}" fill="none" stroke="${POL}" stroke-width="2.5" opacity="${op}"/>`});
+ return s}
+const qb=(p,a,b,c)=>{const r=1-p;return r*r*a+2*r*p*b+p*p*c};
+const SC=[
+ e=>cell()+`<ellipse cx="300" cy="145" rx="75" ry="55" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 4"/>`+tx(300,149,'noyau')+rays(460,145,10,20+70*e,GR,.8,.3)+mtoc(452,145)+mtoc(468,145)+tx(460,118,'2 MTOC collés','th'),
+ e=>{const xl=452-322*e,xr=468+82*e;return cell()+`<ellipse cx="300" cy="145" rx="75" ry="55" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 4" opacity="${1-e}"/>`+(e>.95?`<line x1="148" y1="145" x2="532" y2="145" style="stroke:var(--muted)" stroke-dasharray="2 5"/>`+tx(340,138,'axe du fuseau'):'')+rays(xl,145,9,40,GR,.7)+rays(xr,145,9,40,GR,.7)+mtoc(xl,145)+mtoc(xr,145)+tx(xl,200,'pôle gauche','th','middle',e)+tx(xr,200,'pôle droit','th','middle',e)},
+ e=>{let s='';const x=200,y=145,n=9;for(let k=0;k<n;k++){const a=-1.2+k*2.4/(n-1),L=20+180*e,x2=x+Math.cos(a)*L,y2=y+Math.sin(a)*L*.55;s+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${GR}" stroke-width="3" stroke-linecap="round"/>`;if(e>.9)s+=tx(x2+Math.cos(a)*12,y2+Math.sin(a)*7+4,'+')}
+  s+=mtoc(x,y,18)+tx(x-30,y+5,'(−)','th','end')+tx(x,y+44,'pôle (MTOC)','th');
+  if(e>.9)s+=tx(470,90,'extrémité (+) libre','ts','start')+tx(470,108,'pointe loin du pôle','ts','start')+tx(470,190,'extrémité (−) ancrée','ts','start')+tx(470,208,'au pôle','ts','start');
+  return s},
+ e=>cell()+spindle(1,.05+.95*e)+chromos()+mtoc(130,145)+mtoc(550,145)+tx(130,182,'pôle','th')+tx(550,182,'pôle','th'),
+ e=>{let s=cell()+spindle(.15,1)+chromos()+mtoc(130,145)+mtoc(550,145);
+  const pd=1-.85*e,dx=qb(pd,130,230,325),dy=qb(pd,145,105,105);
+  s+=`<path d="M130 145 Q230 105 325 105" fill="none" stroke="${KT}" stroke-width="3"/><circle cx="${dx}" cy="${dy-7}" r="7" fill="${D}"/>`+tx(dx,dy-20,'dynéine → pôle','th');
+  const pk=.15+.8*e,kx=qb(pk,130,200,420),ky=qb(pk,145,228,228),w=Math.sin(performance.now()/90)*3*(e<1?1:0);
+  s+=`<path d="M130 145 Q200 228 420 228" fill="none" stroke="${POL}" stroke-width="3"/><circle cx="${kx-3+w}" cy="${ky-6}" r="4.5" fill="${K}"/><circle cx="${kx+3-w}" cy="${ky-6}" r="4.5" fill="${K}"/>`+tx(kx,ky-16,'kinésine → loin du pôle','th');
+  return s+tx(130,182,'pôle (−)','th')}
+];
+const st=SC.map((_,s)=>{const o={};SC.forEach((__,j)=>o['u'+j]=j===s?1:0);return o});
+Stepper('pole',{dur:()=>3200,render:(v,m,s)=>{g.innerHTML=SC[s](v['u'+s])},st,caps:[
+"Un MTOC. Le MTOC (centre organisateur des microtubules) est le point d'où partent les microtubules de la cellule. Il est répliqué pendant les phases S et G2 : la cellule en a alors deux, encore collés.",
+"Deux MTOC = deux pôles. En phase M, les deux MTOC se séparent et vont chacun à une extrémité de la cellule : le réseau de microtubules devient le fuseau mitotique. Chaque extrémité du fuseau, avec son MTOC, est un pôle.",
+"Au pôle : les extrémités (−). Chaque microtubule est ancré au pôle par son extrémité (−). Son extrémité (+) est libre et pointe vers l'extérieur. Donc « vers le pôle » veut dire « vers (−) », et « loin du pôle » veut dire « vers (+) ».",
+"Trois types de MT partent de chaque pôle, tous par leur extrémité (−). Les astériens (vert) vont vers la membrane. Les kinétochoriens (bleu) vont jusqu'au kinétochore d'un chromosome. Les polaires ou chevauchants (rose) se croisent au centre avec ceux de l'autre pôle.",
+"Vers le pôle ou loin du pôle. La dynéine marche vers (−), donc vers le pôle : au kinétochore, elle tire le chromosome vers son pôle. La kinésine marche vers (+), donc loin du pôle : sur les MT polaires, elle pousse les deux pôles à s'écarter."]});
+})();
+</script>
+
+<section id="anaphase">
+<h2>Anaphase : dynéine et kinésine s'additionnent</h2>
+<p class="src">Cours 6, diapositive 16</p>
+<div class="card split">
+<div class="fig">
+<div class="modes"><button class="md">Dynéines seules (A)</button><button class="md">Kinésines seules (B)</button><button class="md">Les deux ensemble</button></div>
+<svg id="an-svg" width="100%" viewBox="0 0 680 270" role="img">
+<title>Anaphase, contribution de chaque moteur</title>
+<desc>Deux pôles, deux chromatides et les microtubules qui les relient. La dynéine raccourcit le microtubule kinétochorien, la kinésine éloigne les pôles ; une barre décompose la distance du centre au pôle en deux segments.</desc>
+<g id="an-g"></g>
+</svg>
+<div class="lg"><span><i style="background:#97C459;border-color:#3B6D11"></i>Pôle</span><span><i class="sq" style="background:#EF9F27;border-color:#EF9F27"></i>Centre → chromatide</span><span><i class="sq" style="background:#1D9E75;border-color:#1D9E75"></i>MT kinétochorien</span><span><i style="background:#7F77DD;border-color:#7F77DD"></i>Dynéine</span><span><i style="background:#D85A30;border-color:#D85A30"></i>Kinésine</span><span><i style="background:transparent;border:1.5px dashed var(--muted)"></i>Position de départ</span></div>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<div id="an-m" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div>
+<p class="note">Complément hors diapo : la décomposition « centre → chromatide = (centre → pôle) − (longueur du MT kinétochorien) » et les valeurs, schématiques, servent à montrer que les deux mouvements s'additionnent au lieu de s'annuler.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const K='#D85A30',D='#7F77DD',M='#1D9E75',G='#888780',CX=340,Y=130,P0=150,P1=250,L0=140,L1=40;
+const g=document.getElementById('an-g'),mt=document.getElementById('an-m');
+const tx=(x,y,s,a='middle')=>`<text class="ts" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const ar=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" marker-end="url(#an-ar)"/>`;
+const ACT=[[1,0],[0,1],[1,1]];
+function pole(x,ghost){return ghost?`<circle cx="${x}" cy="${Y}" r="12" fill="none" style="stroke:var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>`:`<circle cx="${x}" cy="${Y}" r="12" fill="#97C459" stroke="#3B6D11" stroke-width="1"/>`}
+function aster(x,d){let s='';[-50,-20,10,40].forEach(a=>{const r=a*Math.PI/180;s+=`<line x1="${x}" y1="${Y}" x2="${x+d*Math.cos(r)*34}" y2="${Y+Math.sin(r)*34}" stroke="${M}" stroke-width="2" opacity=".4"/>`});return s}
+function pair(x,act,w){const c=act?K:G;return `<line x1="${x}" y1="56" x2="${x}" y2="76" stroke="${c}" stroke-width="2.5"/><circle cx="${x-3+w}" cy="57" r="4" fill="${c}"/><circle cx="${x+3-w}" cy="57" r="4" fill="${c}"/><circle cx="${x-3-w}" cy="75" r="4" fill="${c}"/><circle cx="${x+3+w}" cy="75" r="4" fill="${c}"/>`}
+const chip=(l,v,n)=>`<span style="font-size:13px;color:var(--s);border:.5px solid var(--b);border-radius:8px;padding:4px 10px">${l} : <b style="font-weight:500;color:var(--text)">${v}</b>${n?' '+n:''}</span>`;
+function render(v,m,st){const[dy,kn]=ACT[m],P=v.P,L=v.L,c=P-L,c0=P0-L0,now=performance.now();
+ const kMov=P>P0+.5&&P<P1-.5,dMov=L<L0-.5&&L>L1+.5,wk=kMov?Math.sin(now/80)*3:0,wd=dMov?Math.sin(now/90)*2:0;
+ const xL=CX-P,xR=CX+P;let s=`<defs><marker id="an-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+ s+=`<line x1="${CX}" y1="40" x2="${CX}" y2="200" style="stroke:var(--muted)" stroke-width="1" stroke-dasharray="4 4"/>`+tx(CX,32,'centre');
+ s+=`<rect x="${CX-c0-6}" y="${Y-25}" width="12" height="50" rx="6" fill="none" style="stroke:var(--muted)" stroke-dasharray="3 3"/><rect x="${CX+c0-6}" y="${Y-25}" width="12" height="50" rx="6" fill="none" style="stroke:var(--muted)" stroke-dasharray="3 3"/>`;
+ if(kn&&st>0)s+=pole(CX-P0,1)+pole(CX+P0,1);
+ s+=aster(xL,-1)+aster(xR,1);
+ s+=`<path d="M${xL} ${Y} L${xL+30} 52 L${xL+290} 52" fill="none" stroke="${M}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M${xR} ${Y} L${xR-30} 80 L${xR-290} 80" fill="none" stroke="${M}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=pair(326,kn,wk)+pair(354,kn,wk);
+ s+=`<line x1="${xL}" y1="${Y}" x2="${CX-c-6}" y2="${Y}" stroke="${M}" stroke-width="4"/><line x1="${xR}" y1="${Y}" x2="${CX+c+6}" y2="${Y}" stroke="${M}" stroke-width="4"/>`;
+ if(dMov){for(let i=0;i<4;i++){const p=(now/625+i/4)%1,sg=i%2?1:-1;s+=`<circle cx="${CX-c-11+p*5}" cy="${Y+sg*(5+p*20)}" r="2.5" fill="${M}" opacity="${1-p}"/><circle cx="${CX+c+11-p*5}" cy="${Y+sg*(5+p*20)}" r="2.5" fill="${M}" opacity="${1-p}"/>`}}
+ s+=`<rect x="${CX-c-6}" y="${Y-25}" width="12" height="50" rx="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width=".5"/><rect x="${CX+c-6}" y="${Y-25}" width="12" height="50" rx="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width=".5"/>`;
+ const dc=dy?D:G;s+=`<circle cx="${CX-c-14+wd}" cy="${Y}" r="7" fill="${dc}"/><circle cx="${CX+c+14+wd}" cy="${Y}" r="7" fill="${dc}"/>`;
+ s+=pole(xL)+pole(xR);
+ if(kn&&st>0)s+=ar(xR+16,Y+24,xR+40,Y+24,K)+ar(xL-16,Y+24,xL-40,Y+24,K);
+ if(dy&&st>0)s+=ar(CX+c+8,Y+40,CX+c+40,Y+40,D)+ar(CX-c-8,Y+40,CX-c-40,Y+40,D);
+ s+=tx(CX,98,kn?'kinésines actives':'kinésines au repos');
+ s+=tx(CX-c-14,Y-34,dy?'dynéine':'dynéine (repos)','end');
+ s+=`<rect x="${CX}" y="222" width="${c}" height="12" fill="#EF9F27"/><rect x="${CX+c}" y="222" width="${L}" height="12" fill="${M}"/><circle cx="${CX+P}" cy="228" r="6" fill="#97C459" stroke="#3B6D11"/>`+tx(CX-8,232,'centre','end');
+ g.innerHTML=s;
+ const up=Math.round(c-c0);
+ mt.innerHTML=chip('Centre → pôle',Math.round(P),kn?'(↑ kinésines)':'(fixe)')+chip('MT kinétochorien',Math.round(L),dy?'(↓ dynéine)':'(fixe)')+chip('Centre → chromatide',Math.round(c),up>0?'(+'+up+')':'')}
+const D0="Départ : fin de la métaphase. Les chromatides sœurs sont au centre, reliées chacune à son pôle par un MT kinétochorien. Les cohésines vont être dégradées.";
+Stepper('anaphase',{dur:()=>3500,render,modes:[
+{st:[{P:P0,L:L0},{P:P0,L:L1}],caps:[D0,"Dynéines seules (anaphase A). Les pôles ne bougent pas. La dynéine du kinétochore marche vers (−) et l'extrémité libérée du MT kinétochorien se dépolymérise : la « corde » entre la chromatide et le pôle raccourcit, et la chromatide est ramenée vers son pôle. L'écart augmente."]},
+{st:[{P:P0,L:L0},{P:P1,L:L0}],caps:[D0,"Kinésines seules (anaphase B). Le MT kinétochorien garde sa longueur. Les kinésines de la zone de chevauchement font glisser les MT polaires et repoussent les pôles. La chromatide, accrochée à son pôle, recule avec lui. L'écart augmente aussi."]},
+{st:[{P:P0,L:L0},{P:P1,L:L1}],caps:[D0,"Les deux ensemble. On raccourcit la corde (dynéine) pendant que celui qui la tient recule (kinésine). Centre → chromatide = (centre → pôle) − (MT kinétochorien) : la kinésine fait grandir le premier terme, la dynéine fait rapetisser le second. Les deux s'additionnent, l'écart augmente deux fois plus."]}]});
+})();
+</script>
+
 <p class="catg" id="cat-mito">Mitochondries et chloroplastes : le transport à travers deux membranes (cours 8)</p>
 
 <section id="signal">
@@ -1689,7 +1805,9 @@ themeLabel();
 (function(){
 const MENU=[
 {id:'division',tab:'Division',titre:'Chromosomes et cycle cellulaire',src:'Cours 6, diapositives 5, 11 à 16 et 18 à 22',cat:'cat-division',k:'green',items:[
- {id:'division',t:'Mitose et méiose',d:'Une division et 2 cellules 2n identiques, ou deux divisions et 4 gamètes n différents',k:"mitose méiose cycle cellulaire interphase G1 phase S G2 réplication chromatide sœur cohésine condensine prophase prométaphase métaphase anaphase télophase cytocinèse fuseau MTOC kinétochore centromère homologue bivalent synapse complexe synaptonémal crossing-over enjambement brassage intrachromosomique interchromosomique réductionnelle équationnelle diploïde haploïde 2n n gamète"}]},
+ {id:'division',t:'Mitose et méiose',d:'Une division et 2 cellules 2n identiques, ou deux divisions et 4 gamètes n différents',k:"mitose méiose cycle cellulaire interphase G1 phase S G2 réplication chromatide sœur cohésine condensine prophase prométaphase métaphase anaphase télophase cytocinèse fuseau MTOC kinétochore centromère homologue bivalent synapse complexe synaptonémal crossing-over enjambement brassage intrachromosomique interchromosomique réductionnelle équationnelle diploïde haploïde 2n n gamète"},
+ {id:'pole',t:'Le pôle du fuseau',d:"Le MTOC, les extrémités (−) ancrées et les trois types de MT",k:"pôle fuseau MTOC centre organisateur des microtubules centrosome extrémité moins plus astérien kinétochorien polaire chevauchant dynéine kinésine γTuRC"},
+ {id:'anaphase',t:'Anaphase : dynéine et kinésine',d:"La dynéine raccourcit le MT, la kinésine écarte les pôles : les deux s'additionnent",k:"anaphase A B dynéine kinésine moteur protéique microtubule kinétochorien dépolymérisation raccourcissement zone de chevauchement pôles s'éloignent chromatide sœur cohésine"}]},
 {id:'mito',tab:'Mitochondries',titre:'Mitochondries et chloroplastes',src:'Cours 8, diapositives 3 à 11',cat:'cat-mito',k:'teal',items:[
  {id:'signal',t:'Signal mitochondrial',d:"L'hélice α amphiphile en N-terminal et le récepteur de TOM",k:'hélice alpha amphiphile hydrophobe chargée positivement arginine lysine roue hélicoïdale récepteur TOM20 TOM22 étiquette précurseur'},
  {id:'tomtim',t:'TOM et TIM',d:'Hsp70 des deux côtés, passage par TOM puis TIM, signal coupé',k:'TOM TIM TOM40 translocateur Hsp70 chaperonne ATP matrice espace intermembranaire peptidase Hsp60 repliement'},

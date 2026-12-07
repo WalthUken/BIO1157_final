@@ -6,7 +6,7 @@ Animations pour réviser l'examen final de BIO 1157 (Biologie cellulaire, Univer
 
 ## Contenu
 
-- **Chromosomes et cycle cellulaire (cours 6)** : la mitose et la méiose côte à côte sur une cellule 2n = 4 (réplication et cohésines, fuseau, séparation des chromatides sœurs ; bivalents et crossing-over, orientation au hasard des paires, division réductionnelle puis équationnelle, 4 gamètes différents)
+- **Chromosomes et cycle cellulaire (cours 6)** : la mitose et la méiose côte à côte sur une cellule 2n = 4 (réplication et cohésines, fuseau, séparation des chromatides sœurs ; bivalents et crossing-over, orientation au hasard des paires, division réductionnelle puis équationnelle, 4 gamètes différents), le pôle du fuseau (MTOC répliqué puis séparé, extrémités (−) ancrées au pôle, MT astériens, kinétochoriens et polaires, dynéine vers le pôle et kinésine loin du pôle), l'anaphase où les deux moteurs s'additionnent (la dynéine raccourcit le MT kinétochorien, la kinésine écarte les pôles)
 - **Mitochondries et chloroplastes (cours 8)** : le signal d'importation mitochondrial (hélice α amphiphile), l'importation par TOM et TIM avec les Hsp70, la coupure du signal N-terminal comparée au signal interne
 - **Réticulum endoplasmique : lipides et membranes (cours 8)** : synthèse des phospholipides par l'acyl-transférase du REL et rôle de la scramblase, les PEP entre le RE et les mitochondries
 - **Le peroxysome (cours 8)** : des peroxines à la vésicule précurseur, importation post-traductionnelle (signal SKL), les deux façons de former un peroxysome (de novo, croissance et fission)
