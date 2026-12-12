@@ -231,6 +231,8 @@ main{max-width:1180px}
 .lg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:.5px solid}
 .lg i.sq{border-radius:3px}
 .lg i.ln{height:4px;width:16px;border-radius:2px;border:0}
+#sucres .su-lb{font-size:12px;fill:var(--s)}
+#sucres .su-lp{font-size:12.5px;font-weight:500;fill:var(--text)}
 section:focus{outline:none}
 .kb{font-size:12px;color:var(--muted);margin-top:10px}
 </style>
@@ -1534,6 +1536,178 @@ Stepper('golgines',{modes:M,dur:()=>1500,build(m){G.forEach((g,i)=>g.style.displ
 </script>
 
 
+<section id="sucres">
+<h2>Les sucres et la sortie du trans-Golgi</h2>
+<p class="src">Cours 9, diapositives 18 à 23</p>
+<div class="card split">
+<div class="fig">
+<div class="modes"><button class="md">Maturation des sucres</button><button class="md">Rôles des sucres</button><button class="md">Sortie du trans-Golgi</button></div>
+<svg id="su-svg" width="100%" viewBox="0 0 680 330" role="img">
+<title>Les sucres et la sortie du trans-Golgi</title>
+<desc>Trois modes. Maturation : les enzymes du cis, du médian et du trans modifient l'unité de sucre préformée l'une après l'autre, chaque produit servant de substrat à la suivante. Rôles : ciblage, solubilité et repliement, couche protectrice contre les protéases, adhérence, signalisation, glycolipides. Sortie : tri selon le sucre, vésicules COP-I vers la membrane plasmique, vésicules de clathrine vers les endosomes et lysosomes, sécrétion constitutive, sécrétion contrôlée (GLUT4 et insuline, dégranulation du mastocyte), retrait de membranes.</desc>
+<defs><marker id="su-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.6"/></marker></defs>
+<g id="su-lay"></g>
+</svg>
+</div>
+<div class="side"><div class="cap"><div class="txt"></div>
+<div style="margin-top:14px"><button id="su-rep">Rejouer l'étape</button></div>
+<p class="note">À retenir selon les annotations : la maturation est séquentielle, sans le nom des enzymes (diapositive 18), et sans connaître tous les sucres (diapositive 21). Compléments hors diapo : les sucres précis ajoutés ou retirés en mode Maturation, les halos d'eau de l'étape Solubilité, et l'orientation des sucres des glycolipides vers la lumière.</p></div></div>
+</div>
+</section>
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',L=document.getElementById('su-lay');
+const C={prot:'#D85A30',n:'#378ADD',m:'#1D9E75',x:'#EF9F27',P:'#7F77DD',cla:'#3B8C3F',enz:'#D4537E'};
+let ANI=[];
+function E(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);(p||L).appendChild(e);return e}
+function keep(a){a.pause();ANI.push(a);return a}
+function fade(e,a,b,dur=450,del=0){keep(e.animate([{opacity:a},{opacity:b}],{duration:dur,delay:del,fill:'both'}))}
+function T(x,y,s,o={}){const t=E('text',{x,y,class:o.c||'su-lb','text-anchor':o.a||'middle'},o.p);t.textContent=s;if(o.d!=null)fade(t,0,1,450,o.d);return t}
+function tf(f){return `translate(${f[0]}px,${f[1]}px) rotate(${f[4]||0}deg) scale(${f[3]??1})`}
+function G(x,y,s=1,r=0,p){const g=E('g',{},p);g.style.transform=tf([x,y,1,s,r]);return g}
+function mv(g,fr,dur,del=0,it=1){const kf=fr.map(f=>{const k={transform:tf(f),opacity:f[2]??1,easing:'ease-in-out'};if(f[5]!=null)k.offset=f[5];return k});keep(g.animate(kf,{duration:dur,delay:del,fill:'both',iterations:it}))}
+function sug(p,t,x,y){
+ if(t=='n')return E('rect',{x:x-4.5,y:y-4.5,width:9,height:9,fill:C.n},p);
+ if(t=='m')return E('circle',{cx:x,cy:y,r:5,fill:C.m},p);
+ if(t=='x')return E('path',{d:`M${x} ${y-6}L${x+5.5} ${y+4}L${x-5.5} ${y+4}Z`,fill:C.x},p);
+ const g=E('g',{},p);E('circle',{cx:x,cy:y,r:6,fill:C.P},g);const tt=E('text',{x,y:y+3.2,'text-anchor':'middle','font-size':9,fill:'#fff','font-weight':600},g);tt.textContent='P';return g}
+function tree(p,nodes){const lg=E('g',{},p),sg=E('g',{},p),pos={},out={};
+ nodes.forEach(([id,x,y,t,par])=>{const [px,py]=par?pos[par]:[0,-1];const l=E('line',{x1:px,y1:py,x2:x,y2:y,stroke:'#888780','stroke-width':1.3},lg);out[id]=[l,sug(sg,t,x,y)];pos[id]=[x,y]});return out}
+function fadeN(m,ids,a,b,del){ids.forEach(id=>m[id].forEach(e=>fade(e,a,b,450,del)))}
+function prot(p){E('path',{d:'M-24 2 C-30 22 -10 32 0 30 C14 32 30 20 24 4 C18 -4 -18 -6 -24 2Z',fill:C.prot,'fill-opacity':.28,stroke:C.prot,'stroke-width':1.5},p)}
+function enz(p,lab){E('path',{d:'M0 0 L-14 -8 A16 16 0 1 1 -14 8 Z',fill:C.enz,'fill-opacity':.85},p);if(lab)T(4,32,lab,{p})}
+const PRE=[['n1',0,-11,'n'],['n2',0,-23,'n','n1'],['m1',0,-35,'m','n2'],['m2',-12,-46,'m','m1'],['m3',12,-46,'m','m1'],['m4',-16,-58,'m','m2'],['m5',16,-58,'m','m3']];
+const TRIM=PRE.slice(0,5),GADD=[['g1',-18,-58,'n','m2'],['g2',18,-58,'n','m3']],XADD=[['x1',-18,-71,'x','g1'],['x2',18,-71,'x','g2']];
+const CPLX=[...TRIM,...GADD,...XADD],MP=[...PRE,['p1',-25,-68,'P','m4']],DENSE=[...CPLX,['x3',-30,-50,'x','m2'],['x4',30,-50,'x','m3']];
+const MINI=[['a',0,-11,'n'],['b',0,-23,'m','a'],['c',0,-35,'x','b']];
+const CX=[135,340,545];
+function golgi3(){['cis','médian','trans'].forEach((n,i)=>{E('rect',{x:CX[i]-95,y:70,width:190,height:210,rx:22,fill:'#7F77DD','fill-opacity':.1,stroke:'#7F77DD'});T(CX[i],60,n,{c:'su-lp'})})}
+function legend(){const g=G(150,314);sug(g,'n',0,-4);T(10,0,'GlcNAc',{p:g,a:'start'});sug(g,'m',90,-4);T(100,0,'mannose',{p:g,a:'start'});sug(g,'x',190,-4);T(200,0,'autre sucre (nom à ne pas retenir)',{p:g,a:'start'})}
+function Abase(){golgi3();legend();return CX.map((c,i)=>{const g=G(c+65,188);enz(g,'enzyme '+(i+1));return g})}
+function hit(g,cx,del){mv(g,[[cx+65,188],[cx+36,188],[cx+36,188],[cx+65,188]],2000,del)}
+function A1(){Abase();const pg=G(-40,245);prot(pg);tree(pg,PRE);mv(pg,[[-40,245,0],[CX[0],245,1]],1400,200);T(CX[0],116,'unité préformée',{c:'su-lp',d:1500});T(CX[0],132,'liée à une Asn',{d:1700})}
+function A2(){const e=Abase();const pg=G(CX[0],245);prot(pg);const t=tree(pg,PRE);hit(e[0],CX[0],300);fadeN(t,['m4','m5'],1,0,1100);T(CX[0],130,'produit 1',{c:'su-lp',d:1600})}
+function A3(){const e=Abase();const pg=G(CX[0],245);prot(pg);const t=tree(pg,[...TRIM,...GADD]);fadeN(t,['g1','g2'],0,1,2400);mv(pg,[[CX[0],245],[CX[1],245]],1300,200);T(CX[1],112,'produit 1 =',{c:'su-lp',d:1400});T(CX[1],128,"substrat de l'enzyme 2",{c:'su-lp',d:1400});hit(e[1],CX[1],1600)}
+function A4(){const e=Abase();const pg=G(CX[1],245);prot(pg);const t=tree(pg,CPLX);fadeN(t,['x1','x2'],0,1,2400);mv(pg,[[CX[1],245],[CX[2],245]],1300,200);T(CX[2],112,'unité de sucre',{c:'su-lp',d:2800});T(CX[2],128,'différente',{c:'su-lp',d:2800});hit(e[2],CX[2],1600)}
+function A5(){golgi3();CX.forEach((c,i)=>{const g=G(c+65,188);enz(g,'enzyme '+(i+1));const hl=E('rect',{x:c-95,y:70,width:190,height:210,rx:22,fill:'#7F77DD','fill-opacity':.28});keep(hl.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:1100,delay:300+i*1000,fill:'both'}))});
+ [TRIM,[...TRIM,...GADD],CPLX].forEach((s,i)=>{const g=G(CX[i],245);prot(g);tree(g,s)});
+ [0,1].forEach(i=>{const p=E('path',{d:`M${CX[i]+55} 292 Q${(CX[i]+CX[i+1])/2} 306 ${CX[i+1]-55} 292`,fill:'none',stroke:'#888780','stroke-width':1.5,'marker-end':'url(#su-ar)'});fade(p,0,1,400,800+i*1000);T((CX[i]+CX[i+1])/2,322,'produit '+(i+1)+' = substrat suivant',{d:800+i*1000})})}
+function B1(){E('rect',{x:40,y:80,width:190,height:190,rx:22,fill:'#7F77DD','fill-opacity':.1,stroke:'#7F77DD'});T(135,70,'trans-Golgi',{c:'su-lp'});
+ E('rect',{x:610,y:20,width:16,height:170,fill:'#B4B2A9','fill-opacity':.35,stroke:'#888780'});T(602,206,'membrane plasmique',{a:'end'});
+ E('circle',{cx:500,cy:255,r:50,fill:'#BA7517','fill-opacity':.12,stroke:'#BA7517'});T(500,322,'endosome / lysosome');
+ const p1=G(95,245);prot(p1);tree(p1,CPLX);const p2=G(180,245);prot(p2);tree(p2,MP);
+ const c1=T(95,292,'sucre complexe'),c2=T(185,292,'mannose phosphaté');fade(c1,1,0,400,700);fade(c2,1,0,400,1300);
+ mv(p1,[[95,245],[560,125,1,.8]],1700,800);mv(p2,[[180,245],[500,272,1,.7]],1700,1400);T(340,40,"le sucre = l'adresse lue au tri",{c:'su-lp',d:2600})}
+function B2(){let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<45;i++)E('circle',{cx:40+rnd()*600,cy:30+rnd()*250,r:2.5,fill:'#85B7EB','fill-opacity':.7});T(40,24,'eau',{a:'start'});
+ const U=E('g',{});const p=E('path',{d:'M120 200 C170 140 220 250 280 200 S380 140 440 200 S540 250 580 190',fill:'none',stroke:C.prot,'stroke-width':6,'stroke-linecap':'round','stroke-opacity':.6},U);const len=p.getTotalLength();
+ [.2,.45,.7,.9].forEach(f=>{const q=p.getPointAtLength(len*f);tree(G(q.x,q.y-3,1,0,U),MINI)});T(350,300,'protéine pas encore repliée',{p:U});fade(U,1,0,600,1000);
+ const F=E('g',{});[[294,128],[345,113],[398,131]].forEach(([x,y])=>{const h=E('circle',{cx:x,cy:y,r:24,fill:'#85B7EB','fill-opacity':.3},F);fade(h,0,1,500,2200)});
+ E('path',{d:'M275 200 C265 150 325 140 345 152 C375 138 420 165 405 200 C420 240 360 255 335 245 C300 255 265 235 275 200Z',fill:C.prot,'fill-opacity':.28,stroke:C.prot,'stroke-width':1.5},F);
+ E('path',{d:'M300 200 C320 180 340 220 360 195 S390 210 380 225',fill:'none',stroke:C.prot,'stroke-opacity':.6,'stroke-width':2},F);
+ [[300,155,-20],[345,150,0],[392,160,20]].forEach(([x,y,r])=>tree(G(x,y,1,r,F),MINI));fade(F,0,1,600,1300);
+ T(470,100,'sucres hydrophiles',{a:'start',d:2200});T(340,300,'plus soluble → repliement facilité en milieu aqueux',{c:'su-lp',d:2500})}
+function B3(){E('rect',{x:80,y:66,width:520,height:26,fill:'#B4B2A9','fill-opacity':.35,stroke:'#888780'});T(80,58,'membrane du lysosome',{a:'start'});T(600,320,'lumière du lysosome',{a:'end'});
+ [180,340,500].forEach(x=>{const g=G(x,92,1,180);prot(g);tree(g,DENSE)});
+ [[340,400],[500,900]].forEach(([x,d])=>{const g=G(x,300,1,90);enz(g);mv(g,[[x,300,1,1,90],[x,190,1,1,90],[x,190,1,1,90],[x-50,295,1,1,90]],2400,d);const k=T(x+26,182,'✕',{c:'su-lp',d:d+900});k.style.fill='#E24B4A'});
+ T(250,318,'protéases');T(340,30,'couche de sucres : résiste aux protéases',{c:'su-lp',d:1800})}
+function B4(){const TG=G(0,0);E('rect',{x:40,y:-60,width:600,height:150,fill:'#B4B2A9','fill-opacity':.12,stroke:'#888780'},TG);T(630,20,'cellule',{a:'end',p:TG});
+ for(let i=0;i<10;i++)tree(G(70+i*60,90,1,180,TG),MINI);
+ E('rect',{x:40,y:250,width:600,height:100,fill:'#B4B2A9','fill-opacity':.12,stroke:'#888780'});T(630,322,'cellule voisine ou substrat',{a:'end'});
+ for(let i=0;i<10;i++)tree(G(100+i*60,250),MINI);mv(TG,[[0,0],[0,84]],1600,300);T(50,322,'adhérence : jonctions, glycocalyx',{a:'start',c:'su-lp',d:1900})}
+function B5(){E('rect',{x:0,y:20,width:222,height:290,fill:'#B4B2A9','fill-opacity':.12,stroke:'#888780'});T(20,40,'cellule',{a:'start'});
+ const ag=G(222,175,1,90);prot(ag);tree(ag,CPLX);T(262,240,'antigène');
+ const W=G(800,175);E('circle',{r:80,fill:'#1D9E75','fill-opacity':.14,stroke:'#1D9E75'},W);E('path',{d:'M-80 0 L-96 0 M-96 0 L-104 -8 M-96 0 L-104 8',stroke:'#1D9E75','stroke-width':3,fill:'none'},W);T(0,4,'globule blanc',{p:W,c:'su-lp'});
+ mv(W,[[800,175],[405,175]],1600,300);const R=G(405,175);E('circle',{r:80,fill:'none',stroke:'#1D9E75','stroke-width':2},R);mv(R,[[405,175,.9,1],[405,175,0,1.4]],900,1900,2);
+ T(500,300,'reconnaissance → signalisation',{c:'su-lp',d:2000})}
+function B6(){T(60,40,'lumière du Golgi',{a:'start'});T(60,300,'cytoplasme',{a:'start'});
+ for(let i=0;i<19;i++){const x=70+i*30;E('circle',{cx:x,cy:148,r:7,fill:'#B4B2A9'});E('path',{d:`M${x-3} 155 V182 M${x+3} 155 V182 M${x-3} 215 V188 M${x+3} 215 V188`,stroke:'#888780','stroke-width':1.5});E('circle',{cx:x,cy:222,r:7,fill:'#B4B2A9'})}
+ [160,340,520].forEach((x,i)=>{const g=G(x,141,.9);const t=tree(g,MINI);fadeN(t,['a','b','c'],0,1,900+i*1000)});
+ const e=G(110,105);enz(e);mv(e,[[110,105],[184,118],[184,118],[364,118],[364,118],[544,118],[544,118],[630,100]],3600,300);
+ T(340,300,'glycolipides',{c:'su-lp',d:3200})}
+function stack(){for(let i=0;i<4;i++)E('rect',{x:30,y:95+i*38,width:160,height:24,rx:12,fill:'#7F77DD','fill-opacity':.18,stroke:'#7F77DD'});T(110,80,'trans-Golgi',{c:'su-lp'})}
+function pm(x){E('rect',{x,y:10,width:16,height:310,fill:'#B4B2A9','fill-opacity':.35,stroke:'#888780'});T(x-8,28,'membrane plasmique',{a:'end'})}
+function lyso(){E('circle',{cx:430,cy:262,r:46,fill:'#BA7517','fill-opacity':.12,stroke:'#BA7517'});T(430,325,'endosome / lysosome')}
+function ves(p,coat){E('circle',{r:22,fill:'#B4B2A9','fill-opacity':.2,stroke:'#888780'},p);
+ if(coat=='copi')E('circle',{r:25.5,fill:'none',stroke:'#7F77DD','stroke-width':3,'stroke-dasharray':'4 3'},p);
+ if(coat=='cla')E('circle',{r:25.5,fill:'none',stroke:C.cla,'stroke-width':4,'stroke-dasharray':'2 3'},p);
+ E('rect',{x:16,y:-24,width:13,height:8,rx:4,fill:'#D85A30'},p);E('line',{x1:-22,y1:6,x2:-30,y2:6,stroke:'#E24B4A','stroke-width':2.5},p);E('circle',{cx:-32,cy:6,r:3.2,fill:'#E24B4A'},p)}
+function cargo(p,spec){const q=G(0,8,.42,0,p);prot(q);tree(q,spec)}
+function C1(){E('rect',{x:40,y:70,width:250,height:210,rx:24,fill:'#7F77DD','fill-opacity':.1,stroke:'#7F77DD'});T(165,60,'trans-Golgi',{c:'su-lp'});
+ const p1=G(105,250);prot(p1);tree(p1,CPLX);const p2=G(225,250);prot(p2);tree(p2,MP);
+ const c1=T(105,300,'sucre complexe'),c2=T(225,300,'mannose phosphaté');fade(c1,1,0,400,900);fade(c2,1,0,400,1500);
+ [['M300 150 C380 120 420 112 468 112',400],['M300 220 C380 240 420 250 468 252',1000]].forEach(([d,t])=>{const a=E('path',{d,fill:'none',stroke:'#888780','stroke-width':1.5,'marker-end':'url(#su-ar)'});fade(a,0,1,400,t)});
+ T(570,116,'membrane plasmique',{c:'su-lp',d:400});T(570,256,'endosomes / lysosomes',{c:'su-lp',d:1000});
+ mv(p1,[[105,250],[105,250,1,1,0,.3],[395,150,1,.75,0,1]],2200,600);mv(p2,[[225,250],[225,250,1,1,0,.3],[395,262,1,.75,0,1]],2200,1200);
+ T(340,30,'le sucre décide de la destination',{c:'su-lp',d:3300})}
+function C2(){stack();pm(610);const v=G(190,145);ves(v,'copi');cargo(v,CPLX);mv(v,[[190,145,0,.5,0,0],[215,145,1,1,0,.12],[575,145,1,1,0,.8],[592,145,0,.5,0,1]],3400,300);
+ const ins=G(618,145,.55,90);prot(ins);tree(ins,CPLX);fade(ins,0,1,500,3600);
+ T(400,100,'vésicule COP-I',{c:'su-lp',d:800});T(400,116,'Rab et SNARE appropriées',{d:1000});T(520,300,'fusion',{c:'su-lp',d:3600})}
+function C3(){stack();lyso();const v=G(190,215);ves(v,'cla');cargo(v,MP);mv(v,[[190,215,0,.5,0,0],[212,218,1,1,0,.12],[395,250,1,1,0,.75],[425,262,0,.5,0,1]],3200,300);
+ const ins=G(430,282,.5);prot(ins);tree(ins,MP);fade(ins,0,1,500,3400);
+ T(330,150,'vésicule de clathrine',{c:'su-lp',d:800});T(330,166,'Rab et SNARE appropriées',{d:1000})}
+function C4(){stack();pm(610);[100,150,200,250].forEach((y,i)=>{const v=G(190,y);E('circle',{r:18,fill:'#B4B2A9','fill-opacity':.2,stroke:'#888780'},v);[[-6,-4],[5,3],[-2,7]].forEach(([a,b])=>E('circle',{cx:a,cy:b,r:3,fill:C.prot},v));
+ mv(v,[[190,y,0,.5,0,0],[210,y,1,1,0,.15],[585,y,1,1,0,.85],[598,y,0,.5,0,1]],2400,i*600,2)});
+ T(400,40,'toujours active : aucun signal attendu',{c:'su-lp',d:300})}
+function C5(){stack();pm(560);T(622,322,'extérieur');E('path',{d:'M576 150 L590 150 M590 150 L598 142 M590 150 L598 158',stroke:'#5F5E5A','stroke-width':2.5,fill:'none'});
+ [[480,80],[466,160],[485,240]].forEach(([x,y],i)=>{const v=G(x,y);E('circle',{r:20,fill:'#B4B2A9','fill-opacity':.2,stroke:'#888780'},v);E('rect',{x:14,y:-7,width:12,height:14,fill:'#0F6E56'},v);
+  mv(v,[[x,y],[x,y,1,1,0,.55],[538,y,1,1,0,.85],[546,y,0,.6,0,1]],4200,i*200);const g=E('rect',{x:561,y:y-7,width:14,height:14,fill:'#0F6E56'});fade(g,0,1,400,4000+i*200)});
+ const ins=G(700,60);E('path',{d:'M-9 0 L-4.5 -8 L4.5 -8 L9 0 L4.5 8 L-4.5 8Z',fill:'#EF9F27'},ins);mv(ins,[[700,60],[607,150]],1300,700);
+ T(400,40,'vésicules de GLUT4 en attente',{c:'su-lp'});T(628,180,'insuline',{d:2000});T(380,316,'signal → fusion, GLUT4 dans la membrane',{c:'su-lp',d:4300})}
+function C6(){const cx=300,cy=170,R=115;E('circle',{cx,cy,r:R,fill:C.enz,'fill-opacity':.07,stroke:C.enz});E('ellipse',{cx:285,cy:185,rx:34,ry:28,fill:'#B4B2A9','fill-opacity':.3});
+ T(cx,20,"mastocyte rempli de vésicules d'histamine",{c:'su-lp'});
+ const sg=G(650,40);E('path',{d:'M0 -8 L8 0 L0 8 L-8 0Z',fill:'#E24B4A'},sg);mv(sg,[[650,40],[412,110]],1100,0);T(560,90,'signal',{d:800});
+ const rg=G(cx,cy);E('circle',{r:R,fill:'none',stroke:C.enz,'stroke-width':2},rg);mv(rg,[[cx,cy,.9,1],[cx,cy,0,1.1]],700,1200);
+ for(let i=0;i<10;i++){const a=i*Math.PI/5+.3,gx=cx+75*Math.cos(a),gy=cy+75*Math.sin(a),ex=cx+106*Math.cos(a),ey=cy+106*Math.sin(a);
+  const g=G(gx,gy);E('circle',{r:13,fill:'#7F77DD','fill-opacity':.18,stroke:'#7F77DD'},g);[[-4,-4],[4,-4],[-4,4],[4,4]].forEach(([u,w])=>E('circle',{cx:u,cy:w,r:2.2,fill:'#534AB7'},g));
+  const d0=1300+i*60;mv(g,[[gx,gy],[gx,gy,1,1,0,.3],[ex,ey,1,1,0,.75],[ex,ey,0,1.1,0,1]],2000,d0);
+  for(let j=0;j<4;j++){const b=a-.2+j*.13,rr=145+j*7,fx=cx+rr*Math.cos(b),fy=cy+rr*Math.sin(b);const h=G(ex,ey);E('circle',{r:2.4,fill:'#534AB7'},h);mv(h,[[ex,ey,0],[ex,ey,1,1,0,.1],[fx,fy,1,1,0,.8],[fx,fy,0,1,0,1]],1800,d0+1500)}}
+ T(462,262,'dégranulation',{c:'su-lp',a:'start',d:3300});T(462,280,'→ réaction allergique',{a:'start',d:3500});T(462,298,"d'où les antihistaminiques",{a:'start',d:3700})}
+function arcD(r,deg){const a=deg*Math.PI/180,a1=a-.35,a2=a+.35;return `M${r*Math.cos(a1)} ${r*Math.sin(a1)} A${r} ${r} 0 0 1 ${r*Math.cos(a2)} ${r*Math.sin(a2)}`}
+function C7(){stack();
+ const imm=(x,y,dots,pa)=>{const g=G(x,y);E('circle',{r:24,fill:'#B4B2A9','fill-opacity':.2,stroke:'#888780'},g);dots.forEach(([a,b])=>E('circle',{cx:a,cy:b,r:3,fill:C.prot},g));E('path',{d:arcD(24,pa),stroke:C.cla,'stroke-width':5,fill:'none'},g);return g};
+ const v1=imm(260,110,[[-8,-6],[7,4]],230),v2=imm(260,240,[[-3,8],[6,-5]],130);
+ mv(v1,[[260,110],[345,165,1,1,0,.85],[355,170,0,.8,0,1]],1400,300);mv(v2,[[260,240],[345,185,1,1,0,.85],[355,180,0,.8,0,1]],1400,300);
+ const big=G(370,175);E('circle',{r:38,fill:'#B4B2A9','fill-opacity':.2,stroke:'#888780'},big);
+ const SD=E('g',{},big);[[-14,-8],[10,-14],[16,8],[-6,14],[-20,10],[2,-2]].forEach(([a,b])=>E('circle',{cx:a,cy:b,r:3,fill:C.prot},SD));
+ const DC=E('circle',{r:24,fill:C.prot,'fill-opacity':.8},big);fade(DC,0,1,700,3200);fade(SD,1,0,700,3000);
+ [150,195,240].forEach((d,i)=>{const pth=E('path',{d:arcD(38,d),stroke:C.cla,'stroke-width':5,fill:'none'},big);fade(pth,1,0,300,2500+i*250);
+  const a=d*Math.PI/180,sx=370+46*Math.cos(a),sy=175+46*Math.sin(a),ey=115+i*55;const s=G(sx,sy);E('circle',{r:9,fill:'none',stroke:C.cla,'stroke-width':3,'stroke-dasharray':'2 2'},s);
+  mv(s,[[sx,sy,0],[sx,sy,1,1,0,.15],[205,ey,1,1,0,.85],[205,ey,0,1,0,1]],1600,2400+i*250)});
+ mv(big,[[370,175,0,1,0,0],[370,175,0,1,0,.25],[370,175,1,1,0,.33],[370,175,1,1,0,.5],[370,175,1,.68,0,.72],[370,175,1,.68,0,.8],[540,175,1,.68,0,.95],[540,175,1,.68,0,1]],5200,0);
+ const t0=T(300,40,'vésicules issues du trans-Golgi',{c:'su-lp'});fade(t0,1,0,400,2200);
+ T(290,315,'clathrine retirée, retour au Golgi',{d:2700});T(540,128,'vésicule sécrétoire mature',{c:'su-lp',d:5000});T(540,144,'cargo concentré',{d:5100})}
+const SC=[[A1,A2,A3,A4,A5],[B1,B2,B3,B4,B5,B6],[C1,C2,C3,C4,C5,C6,C7]];
+const CAPS=[
+["L'arrivée au Golgi. Les protéines arrivent du RER avec une glycosylation déjà faite : toutes portent la même unité préformée, liée à une Asn et faite de GlcNAc et de mannose (diapositive 18).",
+"Enzyme 1, dans le cis. Une première enzyme golgienne modifie l'unité. Son produit n'est pas final : il servira à l'enzyme suivante. Ici, elle retire deux mannoses (détail hors diapo, le nom des enzymes n'est pas à retenir).",
+"Le produit devient le substrat. La protéine avance vers le médian. L'enzyme 2 reconnaît le produit de l'enzyme 1 : chaque produit est le substrat de la prochaine enzyme (diapositive 18).",
+"Une unité de sucre différente. Dans le trans, l'enzyme 3 agit sur le produit 2. Au bout de la chaîne, l'unité de départ est devenue une unité de sucre différente (diapositive 18).",
+"Plusieurs compartiments. Le Golgi est formé de plusieurs compartiments ayant des activités enzymatiques différentes, d'où une enzyme après l'autre au fil du trajet (diapositive 19). À retenir : c'est séquentiel."],
+["Ciblage. Le sucre signale le lieu d'appartenance de la protéine lors du tri dans le trans-Golgi : sucre complexe vers la membrane plasmique, mannose phosphaté vers les endosomes et lysosomes (diapositives 20 et 21).",
+"Solubilité et repliement. Les sucres augmentent la solubilité de la protéine, ce qui aide son repliement en milieu aqueux (diapositive 20).",
+"Couche protectrice. Une couche de sucres résiste aux protéases. C'est très utile aux constituants du lysosome, dont la lumière est pleine de protéases (diapositive 20).",
+"Adhérence. Les sucres de surface servent à l'adhérence intercellulaire et au substrat : jonctions et glycocalyx (diapositive 20).",
+"Signalisation. Les sucres participent à la signalisation intercellulaire, par exemple la reconnaissance des antigènes par les globules blancs (diapositive 20).",
+"Glycolipides. En plus des protéines, le Golgi participe à la production de glycolipides (diapositive 20)."],
+["Le tri. À partir du trans-Golgi, deux possibilités, donc un tri. Le sucre de la protéine-cargo décide : sucre complexe ou sucre riche en mannose phosphaté (diapositive 21).",
+"Vers la membrane plasmique. Les protéines-cargo à sucre complexe partent dans des vésicules COP-I, avec les Rabs et SNAREs appropriées, et fusionnent avec la membrane plasmique (diapositive 21).",
+"Vers les endosomes et lysosomes. Les protéines-cargo à sucre riche en mannose phosphaté partent dans des vésicules de clathrine, avec leurs Rabs et SNAREs, vers les endosomes et lysosomes (diapositive 21).",
+"Sécrétion constitutive. La voie constitutive est toujours active : les vésicules fusionnent en continu avec la membrane plasmique, sans attendre de signal (diapositive 22).",
+"Sécrétion contrôlée : GLUT4. Dans la voie contrôlée, les protéines sont emmagasinées dans des vésicules qui attendent un signal. L'insuline fait fusionner les vésicules de GLUT4 avec la membrane plasmique (diapositive 22).",
+"Sécrétion contrôlée : mastocyte. Le mastocyte est rempli de vésicules d'histamine. Lors d'une réaction allergique, il les exocyte : c'est la dégranulation. D'où les antihistaminiques (diapositive 22).",
+"Retrait de membranes. Les cargos de vésicules issues du trans-Golgi peuvent être concentrés en une seule vésicule, s'ils peuvent être ensemble. La membrane de clathrine en trop est retirée et retourne au Golgi : la cellule recycle sa clathrine (diapositive 23)."]];
+/* Chaque étape est une scène d'animations Web en pause ; Stepper fait avancer une clé u (0 à 1)
+   et render() pose currentTime = temps de la scène, de sorte que pause et rejouer suivent le moteur. */
+const modes=CAPS.map(c=>({caps:c,st:c.map((_,i)=>{const o={};c.forEach((__,j)=>o['u'+j]=i===j?1:0);return o})}));
+const inv=y=>y<.5?Math.sqrt(y/2):1-Math.sqrt(2*(1-y))/2;
+let key='',DUR=3000;
+const S=Stepper('sucres',{modes,dur:()=>DUR,render(v,m,s){
+ const k=m+'-'+s;if(k!==key){key=k;L.innerHTML='';ANI=[];SC[m][s]();DUR=Math.max(...ANI.map(a=>a.effect.getComputedTiming().endTime))+150}
+ const t=inv(Math.min(1,Math.max(0,v['u'+s]??1)))*DUR;ANI.forEach(a=>a.currentTime=Math.min(t,a.effect.getComputedTiming().endTime))}});
+document.getElementById('su-rep').onclick=()=>S.replay();
+})();
+</script>
+
 <section id="retrait">
 <h2>Le retrait de membranes : la cellule recycle sa clathrine</h2>
 <p class="src">Cours 9, diapositive 23</p>
@@ -1909,9 +2083,10 @@ const MENU=[
  {id:'srp',t:'SRP et site A',d:'La SRP lie le PSIT et met la traduction en pause',k:'SRP particule de reconnaissance du signal poche hydrophobe GTPase ARN site A ARNt pause traduction'},
  {id:'recepteur',t:'Récepteur de la SRP',d:'GTP hydrolysé, PSIT relâché, la traduction reprend',k:'récepteur de la SRP GTP GDP translocateur Sec61 recyclage reprise traduction'},
  {id:'sat',t:'Soluble ou membranaire',d:"Le SAT ne traverse pas le translocateur et reste dans la membrane",k:"SAT séquence d'arrêt de transfert stop-transfer protéine membranaire transmembranaire soluble hélice alpha hydrophobe centre hydrophile couture signal peptidase incorporation"}]},
-{id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6, 14 à 17, 23, 30, 31 et 34',cat:'cat-golgi',k:'blue',items:[
+{id:'golgi',tab:'Golgi',titre:'Trafic vésiculaire et Golgi',src:'Cours 9, diapositives 6, 14 à 23, 30, 31 et 34',cat:'cat-golgi',k:'blue',items:[
  {id:'ciblage',t:'Rabs et SNAREs',d:'Le GEF active la Rab, puis tethering, docking et fusion',k:"Rab GTPase RAS GEF GDP GTP membrane donneuse cible COP-II Sar1 effecteur protéine d'arrimage tethering docking fusion v-SNARE t-SNARE cargo"},
  {id:'golgines',t:'Les golgines',d:'Le filet de la matrice extra-golgienne qui pêche les vésicules',k:"golgine matrice extra-golgienne coiled-coil super hélice C-terminal N-terminal 600 nm flexibilité Rab Arf identité vésiculaire pêche fusion SNARE empilement citernes mitochondrie ribosomes"},
+ {id:'sucres',t:'Sucres et sortie du Golgi',d:'Maturation séquentielle, rôles des sucres, tri et sécrétion',k:"sucres glycosylation maturation séquentielle enzyme golgienne substrat produit unité préformée GlcNAc mannose Asn cis médian trans compartiments ciblage solubilité repliement couche protectrice protéases lysosome adhérence jonctions glycocalyx signalisation antigène globule blanc glycolipides tri sucre complexe mannose phosphaté COP-I clathrine membrane plasmique endosome constitutive contrôlée GLUT4 insuline mastocyte histamine dégranulation antihistaminique retrait de membranes"},
  {id:'retrait',t:'Retrait de membranes',d:'Les vésicules fusionnent, la clathrine retourne au Golgi',k:"retrait de membranes recyclage clathrine cargo concentration vésicule de sécrétion immature mature trans-Golgi fusion bourgeonnement"},
  {id:'clathrine',t:'Vésicules de clathrine',d:'Adaptines, triskèles, dynamine, puis perte du manteau',k:"clathrine triskèle chaîne lourde légère adaptine récepteur M6P mannose-6-phosphate hydrolase acide trans-Golgi bourgeonnement courbure manteau dynamine GTPase GTP pincement panier d'osier Rab SNARE lysosome COP"},
  {id:'ldl',t:'Endocytose des LDL',d:'Le pH détache la LDL, le récepteur est recyclé, le cholestérol est libéré',k:"endocytose par récepteurs LDL cholestérol récepteur de LDL puits recouvert clathrine vésicule perte du manteau endosome précoce pH tri détachement cargaison vésicule de transport endosome de recyclage retour membrane plasmique lysosome enzymes hydrolytiques cholestérol libre"}]},
